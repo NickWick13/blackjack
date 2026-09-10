@@ -17,6 +17,16 @@ export interface AIDecision {
 /** Bet ramp thresholds for a level-1 balanced count (Hi-Lo true count) */
 export const DEFAULT_BET_THRESHOLDS = [1, 2, 3, 4];
 
+/**
+ * Per-spot bet as a fraction of the single-spot bet, indexed by spot count.
+ *
+ * Hands dealt from the same shoe move together, so two hands of the full bet
+ * carry far more risk than one hand of twice the bet. The standard adjustment
+ * is roughly three quarters of the single-hand bet on each of two spots, and a
+ * little under two thirds on each of three.
+ */
+export const SPOT_BET_FACTOR = [1, 0.75, 0.6];
+
 export class AIPlayer {
   constructor(
     private strategy: BasicStrategy,
@@ -31,12 +41,35 @@ export class AIPlayer {
    * Note: Bet sizing typically uses true count even for unbalanced systems like KO,
    * as it normalizes the advantage across different deck penetrations.
    */
+  /**
+   * How many betting spots to cover at this count.
+   *
+   * Spreading to a second and third box is the other half of a bet spread: at a
+   * high count it puts more money on the table per round and takes more cards
+   * out of a rich shoe.
+   *
+   * @param effectiveCount - True count (or running count for unbalanced systems)
+   * @param thresholds - The system's bet ramp thresholds
+   * @param maxSpots - Table limit on spots
+   */
+  calculateSpots(
+    effectiveCount: number,
+    thresholds: number[] = DEFAULT_BET_THRESHOLDS,
+    maxSpots = 3
+  ): number {
+    const [, , eightUnits, twelveUnits] = thresholds;
+    if (effectiveCount >= twelveUnits) return Math.min(3, maxSpots);
+    if (effectiveCount >= eightUnits) return Math.min(2, maxSpots);
+    return 1;
+  }
+
   calculateBet(
     balance: number,
     effectiveCount: number,
     minBet: number,
     maxBet: number,
-    thresholds: number[] = DEFAULT_BET_THRESHOLDS
+    thresholds: number[] = DEFAULT_BET_THRESHOLDS,
+    spots = 1
   ): AIDecision {
     // Practical bet spread based on effective count.
     // Thresholds are system-specific: a level-2 count (Zen, Omega II, CAC2) runs
@@ -57,7 +90,9 @@ export class AIPlayer {
       units = 12;      // Max spread
     }
 
-    let betAmount = minBet * units;
+    // Spread across spots at a lower size each: the hands are correlated
+    const perSpotUnits = units * (SPOT_BET_FACTOR[spots - 1] ?? 1);
+    let betAmount = Math.round(perSpotUnits) * minBet;
     betAmount = Math.max(minBet, Math.min(betAmount, maxBet));
 
     // Ensure we have enough balance
@@ -67,6 +102,37 @@ export class AIPlayer {
 
     const reasoning = this.generateBetReasoning(effectiveCount, units, betAmount);
     return { action: 'bet', betAmount, reasoning };
+  }
+
+  /**
+   * Describe a bet that has already been sized by the bankroll manager.
+   *
+   * @param effectiveCount - Count the bet was sized at
+   * @param betAmount - Stake per spot
+   * @param spots - Spots being covered
+   * @param bankrollFraction - Total stake as a fraction of the bankroll
+   */
+  describeBet(
+    effectiveCount: number,
+    betAmount: number,
+    spots: number,
+    bankrollFraction: number
+  ): AIDecision {
+    const countDescKey =
+      effectiveCount >= 2 ? 'favorable' : effectiveCount <= 0 ? 'unfavorable' : 'neutral';
+
+    return {
+      action: 'bet',
+      betAmount,
+      reasoning: this.t('ai:reasoning.bet.kellyTemplate', {
+        trueCount: effectiveCount.toFixed(1),
+        countDesc: this.t(`ai:reasoning.bet.${countDescKey}`),
+        betAmount,
+        spots,
+        total: betAmount * spots,
+        percent: (bankrollFraction * 100).toFixed(2),
+      }),
+    };
   }
 
   /**

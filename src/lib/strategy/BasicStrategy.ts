@@ -2,7 +2,6 @@ import { Card } from '../../types/card.types';
 import { StrategyAction, GameRules } from '../../types/game.types';
 import { HandEvaluator } from '../hand/HandEvaluator';
 import { isPair } from '../deck/Card';
-import { HARD_HAND_STRATEGY, SOFT_HAND_STRATEGY, PAIR_STRATEGY } from '../../constants/strategyTables';
 import {
   HARD_HAND_STRATEGY_H17_DAS,
   SOFT_HAND_STRATEGY_H17_DAS,
@@ -16,14 +15,11 @@ import {
 import { normalizeRank } from '../utils/cardHelpers';
 
 export class BasicStrategy {
-  private rules: GameRules;
   private hardHandStrategy: Record<string, StrategyAction>;
   private softHandStrategy: Record<string, StrategyAction>;
   private pairStrategy: Record<string, StrategyAction>;
 
   constructor(rules: GameRules) {
-    this.rules = rules;
-
     // Select appropriate strategy tables based on rules
     if (rules.dealerHitsSoft17) {
       // H17 rules

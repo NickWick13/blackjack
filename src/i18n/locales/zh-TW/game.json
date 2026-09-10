@@ -52,5 +52,6 @@
   "observingRound": "觀看本回合",
   "joinedTable": "已加入牌桌 - 請下注",
   "watchingTable": "觀看中 - 其他玩家繼續打",
-  "noOneAtTable": "請先加入電腦玩家，或自己入座"
+  "noOneAtTable": "請先加入電腦玩家，或自己入座",
+  "noMidShoeEntry": "此桌不可中途入桌 - 等重新洗牌或換桌"
 }

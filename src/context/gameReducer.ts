@@ -581,10 +581,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
-    case 'SIT_IN':
+    case 'SIT_IN': {
       if (state.phase !== 'betting' && state.phase !== 'resolution') return state;
       if (state.playerSeated) return state;
+      // "No mid-shoe entry": once the shoe has been dealt into, the only ways
+      // back in are the shuffle or a different table
+      if (!state.rules.midShoeEntry && state.cardsRemaining < state.totalCards) {
+        return { ...state, message: 'noMidShoeEntry' };
+      }
       return { ...state, playerSeated: true, message: 'joinedTable' };
+    }
 
     case 'SIT_OUT':
       if (state.phase !== 'betting' && state.phase !== 'resolution') return state;

@@ -1,9 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { useAIPlayer } from '../../hooks/useAIPlayer';
+import { useGame } from '../../context/GameContext';
 
 export function AIControlPanel() {
   const { t } = useTranslation('ai');
-  const { aiState, startAI, pauseAI, resumeAI, stopAI, setSpeed, resetStatistics } = useAIPlayer();
+  const {
+    aiState,
+    startAI,
+    pauseAI,
+    resumeAI,
+    stopAI,
+    setSpeed,
+    setBackCounting,
+    setSpreadSpots,
+    setKellyFraction,
+    resetStatistics,
+  } = useAIPlayer();
+  const { state } = useGame();
 
   // 10 discrete speed levels (left = slowest, right = fastest)
   const speedLevels = [5000, 3000, 2000, 1500, 1000, 500, 250, 100, 50, 10];
@@ -126,6 +139,74 @@ export function AIControlPanel() {
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
           <span>{t('slow')} (5000ms)</span>
           <span>{t('fast')} (10ms)</span>
+        </div>
+      </div>
+
+      {/* Table strategy toggles */}
+      <div style={{ marginBottom: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <label
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', cursor: 'pointer' }}
+          title={t('backCountingHint')}
+        >
+          <input
+            type="checkbox"
+            checked={aiState.backCounting}
+            onChange={e => setBackCounting(e.target.checked)}
+            style={{ accentColor: '#8b5cf6' }}
+          />
+          <span style={{ color: '#94a3b8' }}>👀 {t('backCountingLabel')}</span>
+          {aiState.backCounting && state.computerPlayers.length === 0 && (
+            <span style={{ color: '#f59e0b', fontSize: '12px' }}>⚠ {t('backCountingHint')}</span>
+          )}
+        </label>
+
+        <label
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', cursor: 'pointer' }}
+          title={t('spreadSpotsHint')}
+        >
+          <input
+            type="checkbox"
+            checked={aiState.spreadSpots}
+            onChange={e => setSpreadSpots(e.target.checked)}
+            style={{ accentColor: '#8b5cf6' }}
+          />
+          <span style={{ color: '#94a3b8' }}>🎯 {t('spreadSpotsLabel')}</span>
+        </label>
+      </div>
+
+      {/* Bankroll management */}
+      <div style={{ marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '14px' }}>
+          <span style={{ color: '#94a3b8' }} title={t('kellyHint')}>💰 {t('bankrollLabel')}:</span>
+          <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>
+            {t('kellyOf', { fraction: aiState.kellyFraction })}
+          </span>
+        </div>
+        <div style={{ display: 'flex', gap: '6px' }}>
+          {[0.25, 0.5, 0.75, 1].map(fraction => (
+            <button
+              key={fraction}
+              onClick={() => setKellyFraction(fraction)}
+              aria-pressed={aiState.kellyFraction === fraction}
+              style={{
+                flex: 1,
+                padding: '4px 0',
+                fontSize: '12px',
+                fontWeight: 'bold',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                color: '#e2e8f0',
+                border: aiState.kellyFraction === fraction
+                  ? '2px solid #fbbf24'
+                  : '1px solid #64748b',
+                backgroundColor: aiState.kellyFraction === fraction
+                  ? 'rgba(251, 191, 36, 0.15)'
+                  : 'transparent',
+              }}
+            >
+              {t(`kellyLevel.${String(fraction).replace('.', '_')}`)}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -26,6 +26,13 @@ export interface GameRules {
   // Insurance
   insuranceAllowed: boolean;
 
+  /**
+   * Whether a player may join a shoe that has already been dealt into.
+   * Casinos that say "no mid-shoe entry" kill back-counting: you either play
+   * the shoe from the top or wait for the shuffle.
+   */
+  midShoeEntry: boolean;
+
   // Optional: Double restrictions
   doubleOn: 'any' | '9-11' | '10-11';
 }
@@ -139,6 +146,17 @@ export interface CountingSystem {
    * the system's pivot at a running count of 0 regardless of deck count.
    */
   tagSumPerDeck: number;
+
+  /**
+   * Measured advantage as a straight line in this system's own count:
+   * `advantage = intercept + slope x count`.
+   *
+   * Fitted over the range the player actually bets into (count >= the second
+   * bet threshold), because that is the only place the number is used - a fit
+   * over the whole range extrapolates badly and made KO over-bet by 26%.
+   * Measured on the default rules (6 decks, S17, DAS, late surrender, 3:2).
+   */
+  edgeModel: { intercept: number; slope: number };
 
   /**
    * Bet ramp thresholds: the effective count at which the AI moves to

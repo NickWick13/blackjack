@@ -1,7 +1,6 @@
 {
   "title": "Game Rules Configuration",
   "close": "Close",
-
   "presetsSection": "Presets",
   "vegasStrip": "Vegas Strip",
   "vegasStripDesc": "(6 decks, S17, 3:2, DAS)",
@@ -10,7 +9,6 @@
   "atlanticCity": "Atlantic City",
   "atlanticCityDesc": "(8 decks, S17, 3:2, DAS)",
   "custom": "Custom",
-
   "basicSection": "Basic Rules",
   "deckCount": "Number of Decks",
   "dealerRule": "Dealer Rule",
@@ -20,23 +18,19 @@
   "payout3to2": "3:2 (150%)",
   "payout6to5": "6:5 (120%)",
   "penetration": "Deck Penetration",
-
   "doublingSection": "Doubling",
   "doubleAfterSplit": "Double After Split (DAS)",
   "doubleOn": "Double On",
   "doubleAny": "Any",
   "double9to11": "9-11",
   "double10to11": "10-11",
-
   "splittingSection": "Splitting",
   "maxSplits": "Maximum Splits",
   "resplitAces": "Resplit Aces",
   "hitSplitAces": "Hit Split Aces",
-
   "otherSection": "Other Options",
   "lateSurrender": "Late Surrender",
   "insurance": "Insurance Allowed",
-
   "applyChanges": "Apply Changes",
   "cancel": "Cancel",
   "confirmTitle": "Reset Game?",
@@ -48,5 +42,6 @@
   "locked": "Rules are locked during gameplay",
   "unlocked": "Edit rules (clear bet to unlock)",
   "playerAdvantage": "Player Advantage",
-  "houseEdge": "House Edge"
+  "houseEdge": "House Edge",
+  "midShoeEntry": "슈 중간 참가 허용"
 }

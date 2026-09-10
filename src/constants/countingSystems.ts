@@ -45,6 +45,7 @@ export const HI_LO: CountingSystem = {
   strategySetId: 'illustrious18',
   insuranceIndex: 3, // Take insurance at TC >= +3
   tagSumPerDeck: 0,
+  edgeModel: { intercept: -0.002279, slope: 0.005575 },
   betThresholds: [1, 2, 3, 4], // Hi-Lo true count
 };
 
@@ -87,6 +88,7 @@ export const KO: CountingSystem = {
   strategySetId: 'ko_preferred',
   insuranceIndex: 3, // Take insurance at RC >= +3
   tagSumPerDeck: 4, // Unbalanced: IRC = -4 x (decks - 1), pivot at RC 0
+  edgeModel: { intercept: 0.008043, slope: 0.002429 },
   betThresholds: [-4, -2, 0, 2], // Running count, anchored to the KO pivot
 };
 
@@ -131,6 +133,7 @@ export const OMEGA_II: CountingSystem = {
   strategySetId: 'omega_matrix',
   insuranceIndex: 6, // Take insurance at TC >= +6 (approximately 2x Hi-Lo)
   tagSumPerDeck: 0,
+  edgeModel: { intercept: -0.003910, slope: 0.003088 },
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -176,6 +179,7 @@ export const ZEN_COUNT: CountingSystem = {
   strategySetId: 'zen_indices',
   insuranceIndex: 3, // Take insurance at TC >= +3
   tagSumPerDeck: 0,
+  edgeModel: { intercept: -0.009562, slope: 0.003999 },
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -221,6 +225,7 @@ export const CAC2: CountingSystem = {
   strategySetId: 'catch22',
   insuranceIndex: 3, // Take insurance at TC >= +3
   tagSumPerDeck: 0,
+  edgeModel: { intercept: -0.019716, slope: 0.005647 },
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 

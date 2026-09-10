@@ -15,13 +15,13 @@
   "errorDetected": "檢測到錯誤",
   "retry": "重試",
   "waitingForDecision": "等待下一個決策...",
-
   "reasoning": {
     "bet": {
       "favorable": "有利",
       "unfavorable": "不利",
       "neutral": "中性",
-      "template": "真實計數：{{trueCount}}（{{countDesc}}），下注 {{units}} 單位 = ${{betAmount}}"
+      "template": "真實計數：{{trueCount}}（{{countDesc}}），下注 {{units}} 單位 = ${{betAmount}}",
+      "kellyTemplate": "真數 {{trueCount}}（{{countDesc}}）：${{betAmount}} × {{spots}} 注區 = ${{total}}，本金的 {{percent}}%"
     },
     "action": {
       "soft": "軟牌",
@@ -35,13 +35,27 @@
       "insufficientBalance": "真實計數 +{{trueCount}} 有利於保險，但餘額不足"
     }
   },
-
   "status": {
     "dealerPlaying": "莊家進行中...",
     "waitingNextRound": "等待 {{seconds}} 秒後開始下一回合...",
     "startingNextRound": "開始下一回合...",
     "aiStopped": "AI 已停止：{{reason}}",
     "insufficientBalance": "餘額不足無法啟動 AI",
-    "aiPausedRuleChange": "規則變更，AI 已暫停"
+    "aiPausedRuleChange": "規則變更，AI 已暫停",
+    "backCounting": "背數中：真數 {{trueCount}} - 等更好的牌靴",
+    "leftTable": "牌靴已無利可圖 - 換一靴新的"
+  },
+  "backCountingLabel": "背數進出桌",
+  "spreadSpotsLabel": "注區加碼",
+  "backCountingHint": "在旁計數，真數夠好才入桌（需要桌上至少有一位電腦玩家）",
+  "spreadSpotsHint": "真數高時多開幾個注區",
+  "bankrollLabel": "資金管理",
+  "kellyOf": "{{fraction}} Kelly",
+  "kellyHint": "注碼是目前本金的比例，輸錢時會自動縮小。半 Kelly 的成長與固定注碼相當，但幾乎不會破產。",
+  "kellyLevel": {
+    "0_25": "保守",
+    "0_5": "標準",
+    "0_75": "積極",
+    "1": "全押"
   }
 }

@@ -52,5 +52,6 @@
   "observingRound": "Watching this round",
   "joinedTable": "Joined the table - place your bet",
   "watchingTable": "Watching - the other seats keep playing",
-  "noOneAtTable": "Add another player first, or join the table"
+  "noOneAtTable": "Add another player first, or join the table",
+  "noMidShoeEntry": "No mid-shoe entry - wait for the shuffle or change tables"
 }

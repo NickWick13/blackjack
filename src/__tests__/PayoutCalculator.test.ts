@@ -25,7 +25,7 @@ const standardRules: GameRules = {
   maxSplits: 3,
   canResplitAces: false,
   canHitSplitAces: false,
-  insuranceAllowed: true,
+  insuranceAllowed: true, midShoeEntry: true,
   doubleOn: 'any',
 };
 

@@ -4,12 +4,17 @@
 
 import { gameReducer, createInitialState } from '../context/gameReducer';
 import { createComputerHand } from '../lib/ai/ComputerPlayer';
-import { getInitialRunningCount, KO } from '../constants/countingSystems';
+import { getInitialRunningCount, KO, HI_LO, ZEN_COUNT } from '../constants/countingSystems';
+import { AIPlayer } from '../lib/ai/AIPlayer';
+import { BasicStrategy } from '../lib/strategy/BasicStrategy';
+import { StrategyResolver } from '../lib/strategy/StrategyResolver';
+import { SYSTEM_STRATEGY_MAP } from '../constants/systemStrategyPairs';
 import { MAX_COMPUTER_PLAYERS, MAX_PLAYER_SPOTS } from '../constants/gameDefaults';
 import {
   getSeatOrder,
   getComputerSeatsBeforePlayer,
   getComputerSeatsAfterPlayer,
+  canJoinTable,
 } from '../context/gameSelectors';
 import { Card } from '../types/card.types';
 import { GameState } from '../types/game.types';
@@ -411,5 +416,101 @@ describe('Multiple betting spots', () => {
   it('cannot change spots mid-round', () => {
     const state = dealSpots(2);
     expect(gameReducer(state, { type: 'SET_PLAYER_SPOTS', count: 1 })).toBe(state);
+  });
+});
+
+describe('Mid-shoe entry rule', () => {
+  const closedTable = (state: GameState): GameState => ({
+    ...state,
+    rules: { ...state.rules, midShoeEntry: false },
+  });
+
+  it('lets the player join a shoe that has not been dealt into', () => {
+    let state = closedTable(gameReducer(withSeats(1), { type: 'SIT_OUT' }));
+    expect(canJoinTable(state)).toBe(true);
+
+    state = gameReducer(state, { type: 'SIT_IN' });
+    expect(state.playerSeated).toBe(true);
+  });
+
+  it('closes a shoe once cards have come out', () => {
+    let state = closedTable(gameReducer(withSeats(1), { type: 'SIT_OUT' }));
+    state = gameReducer(state, {
+      type: 'UPDATE_SHOE_STATE', cardsRemaining: 200, totalCards: 312,
+    });
+
+    expect(canJoinTable(state)).toBe(false);
+
+    const refused = gameReducer(state, { type: 'SIT_IN' });
+    expect(refused.playerSeated).toBe(false);
+    expect(refused.message).toBe('noMidShoeEntry');
+  });
+
+  it('opens again after a shuffle or a table change', () => {
+    let state = closedTable(gameReducer(withSeats(1), { type: 'SIT_OUT' }));
+    state = gameReducer(state, {
+      type: 'UPDATE_SHOE_STATE', cardsRemaining: 200, totalCards: 312,
+    });
+    expect(canJoinTable(state)).toBe(false);
+
+    state = gameReducer(state, { type: 'CHANGE_TABLE', cardsRemaining: 312, totalCards: 312 });
+    expect(canJoinTable(state)).toBe(true);
+  });
+
+  it('does not restrict a table that allows mid-shoe entry', () => {
+    let state = gameReducer(withSeats(1), { type: 'SIT_OUT' });
+    state = gameReducer(state, {
+      type: 'UPDATE_SHOE_STATE', cardsRemaining: 100, totalCards: 312,
+    });
+
+    expect(canJoinTable(state)).toBe(true);
+    expect(gameReducer(state, { type: 'SIT_IN' }).playerSeated).toBe(true);
+  });
+});
+
+describe('AI spot spreading', () => {
+  const ai = new AIPlayer(
+    new BasicStrategy(createInitialState().rules),
+    new StrategyResolver(SYSTEM_STRATEGY_MAP['hi-lo']),
+    ((key: string) => key) as any
+  );
+  const hiLo = HI_LO.betThresholds;
+
+  it('plays one spot until the count is worth spreading into', () => {
+    expect(ai.calculateSpots(-2, hiLo)).toBe(1);
+    expect(ai.calculateSpots(0, hiLo)).toBe(1);
+    expect(ai.calculateSpots(2, hiLo)).toBe(1);
+  });
+
+  it('opens a second and third box as the count climbs', () => {
+    expect(ai.calculateSpots(3, hiLo)).toBe(2);
+    expect(ai.calculateSpots(4, hiLo)).toBe(3);
+    expect(ai.calculateSpots(9, hiLo)).toBe(3);
+  });
+
+  it('respects the table limit on spots', () => {
+    expect(ai.calculateSpots(9, hiLo, 2)).toBe(2);
+    expect(ai.calculateSpots(9, hiLo, 1)).toBe(1);
+  });
+
+  it('scales the per-spot bet down, because the hands move together', () => {
+    const one = ai.calculateBet(100000, 5, 25, 5000, hiLo, 1).betAmount!;
+    const two = ai.calculateBet(100000, 5, 25, 5000, hiLo, 2).betAmount!;
+    const three = ai.calculateBet(100000, 5, 25, 5000, hiLo, 3).betAmount!;
+
+    expect(one).toBe(12 * 25);         // 12 units on one spot
+    expect(two).toBe(9 * 25);          // three quarters of it on each of two
+    expect(three).toBe(7 * 25);        // a little under two thirds on each of three
+
+    // More money on the table overall, but less than N times the single bet
+    expect(two * 2).toBeGreaterThan(one);
+    expect(three * 3).toBeLessThan(one * 3);
+  });
+
+  it('uses the level-2 scale for a level-2 count', () => {
+    const zen = ZEN_COUNT.betThresholds;
+    expect(ai.calculateSpots(3, zen)).toBe(1); // TC +3 on Zen is only Hi-Lo +1.5
+    expect(ai.calculateSpots(6, zen)).toBe(2);
+    expect(ai.calculateSpots(8, zen)).toBe(3);
   });
 });

@@ -15,13 +15,13 @@
   "errorDetected": "Error Detected",
   "retry": "Retry",
   "waitingForDecision": "Waiting for next decision...",
-
   "reasoning": {
     "bet": {
       "favorable": "favorable",
       "unfavorable": "unfavorable",
       "neutral": "neutral",
-      "template": "True Count: {{trueCount}} ({{countDesc}}), Betting {{units}} units = ${{betAmount}}"
+      "template": "True Count: {{trueCount}} ({{countDesc}}), Betting {{units}} units = ${{betAmount}}",
+      "kellyTemplate": "TC {{trueCount}} ({{countDesc}}): ${{betAmount}} x {{spots}} puwesto = ${{total}}, {{percent}}% ng bankroll"
     },
     "action": {
       "soft": "Soft",
@@ -35,13 +35,27 @@
       "insufficientBalance": "True Count +{{trueCount}} favors insurance, but insufficient balance"
     }
   },
-
   "status": {
     "dealerPlaying": "Dealer playing...",
     "waitingNextRound": "Waiting {{seconds}}s before next round...",
     "startingNextRound": "Starting next round...",
     "aiStopped": "AI stopped: {{reason}}",
     "insufficientBalance": "Insufficient balance to start AI",
-    "aiPausedRuleChange": "AI paused due to rule change"
+    "aiPausedRuleChange": "AI paused due to rule change",
+    "backCounting": "Back-counting: TC {{trueCount}} - naghihintay ng mas magandang shoe",
+    "leftTable": "Ubos na ang shoe - lilipat sa bago"
+  },
+  "backCountingLabel": "Back-counting",
+  "spreadSpotsLabel": "Dagdag na puwesto",
+  "backCountingHint": "Manood muna at sumali lang kapag maganda ang count (kailangan ng ibang manlalaro)",
+  "spreadSpotsHint": "Dagdagan ang puwesto kapag mataas ang count",
+  "bankrollLabel": "Bankroll",
+  "kellyOf": "{{fraction}} Kelly",
+  "kellyHint": "Ang taya ay bahagi ng kasalukuyang bankroll, kaya lumiliit kapag natatalo. Half Kelly: parehong paglago, halos walang panganib maubos.",
+  "kellyLevel": {
+    "0_25": "Maingat",
+    "0_5": "Standard",
+    "0_75": "Matapang",
+    "1": "Buo"
   }
 }

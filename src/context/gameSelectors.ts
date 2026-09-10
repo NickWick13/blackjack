@@ -164,3 +164,15 @@ export function getTotalBet(state: GameState): number {
   }
   return state.currentBet * state.playerSpots;
 }
+
+/**
+ * Whether the player may take a seat right now.
+ *
+ * With `midShoeEntry` off, a shoe that has already been dealt into is closed:
+ * wait for the shuffle or change tables.
+ */
+export function canJoinTable(state: GameState): boolean {
+  if (state.playerSeated) return false;
+  if (state.phase !== 'betting' && state.phase !== 'resolution') return false;
+  return state.rules.midShoeEntry || state.cardsRemaining >= state.totalCards;
+}

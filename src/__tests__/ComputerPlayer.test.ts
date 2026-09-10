@@ -17,7 +17,7 @@ const card = (rank: Card['rank'], suit: Card['suit'] = 'spades'): Card => ({ ran
 const rules: GameRules = {
   deckCount: 6, penetration: 0.75, dealerHitsSoft17: false, blackjackPayout: 1.5,
   doubleAfterSplit: true, lateSurrender: true, maxSplits: 3, canResplitAces: false,
-  canHitSplitAces: false, insuranceAllowed: true, doubleOn: 'any',
+  canHitSplitAces: false, insuranceAllowed: true, midShoeEntry: true, doubleOn: 'any',
 };
 
 const strategy = new BasicStrategy(rules);

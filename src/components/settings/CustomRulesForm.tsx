@@ -168,6 +168,14 @@ export function CustomRulesForm({ rules, onChange, disabled }: CustomRulesFormPr
           onChange={(value) => onChange('insuranceAllowed', value)}
           disabled={disabled}
         />
+
+        <RuleInput
+          type="checkbox"
+          label={t('midShoeEntry')}
+          value={rules.midShoeEntry}
+          onChange={(value) => onChange('midShoeEntry', value)}
+          disabled={disabled}
+        />
       </div>
     </div>
   );

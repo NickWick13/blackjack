@@ -15,13 +15,13 @@
   "errorDetected": "Error Detected",
   "retry": "Retry",
   "waitingForDecision": "Waiting for next decision...",
-
   "reasoning": {
     "bet": {
       "favorable": "favorable",
       "unfavorable": "unfavorable",
       "neutral": "neutral",
-      "template": "True Count: {{trueCount}} ({{countDesc}}), Betting {{units}} units = ${{betAmount}}"
+      "template": "True Count: {{trueCount}} ({{countDesc}}), Betting {{units}} units = ${{betAmount}}",
+      "kellyTemplate": "TC {{trueCount}} ({{countDesc}}): ${{betAmount}} x {{spots}} spot(s) = ${{total}}, {{percent}}% of bankroll"
     },
     "action": {
       "soft": "Soft",
@@ -35,13 +35,27 @@
       "insufficientBalance": "True Count +{{trueCount}} favors insurance, but insufficient balance"
     }
   },
-
   "status": {
     "dealerPlaying": "Dealer playing...",
     "waitingNextRound": "Waiting {{seconds}}s before next round...",
     "startingNextRound": "Starting next round...",
     "aiStopped": "AI stopped: {{reason}}",
     "insufficientBalance": "Insufficient balance to start AI",
-    "aiPausedRuleChange": "AI paused due to rule change"
+    "aiPausedRuleChange": "AI paused due to rule change",
+    "backCounting": "Back-counting: TC {{trueCount}} - waiting for a better shoe",
+    "leftTable": "Shoe played out - taking a fresh one"
+  },
+  "backCountingLabel": "Back-counting",
+  "spreadSpotsLabel": "Spread spots",
+  "backCountingHint": "Watch from behind the table and only sit in when the count is worth it (needs another player at the table)",
+  "spreadSpotsHint": "Cover extra betting boxes when the count is high",
+  "bankrollLabel": "Bankroll",
+  "kellyOf": "{{fraction}} Kelly",
+  "kellyHint": "Bets are a fraction of the current bankroll, so they shrink after a losing run. Half Kelly matches the growth of a flat spread with almost no risk of ruin.",
+  "kellyLevel": {
+    "0_25": "Cautious",
+    "0_5": "Standard",
+    "0_75": "Bold",
+    "1": "Full"
   }
 }

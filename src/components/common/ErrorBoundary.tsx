@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { theme, cardStyles, buttonStyles, textStyles, mergeStyles } from '../../styles';
+import { theme, buttonStyles, textStyles, mergeStyles } from '../../styles';
 
 interface ErrorBoundaryProps {
   children: ReactNode;

@@ -110,7 +110,6 @@ export function RuleInput({
   }
 
   if (type === 'range') {
-    const percentage = ((Number(value) - (min || 0)) / ((max || 1) - (min || 0))) * 100;
     return (
       <div style={{ marginBottom: '16px' }}>
         <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#e2e8f0' }}>

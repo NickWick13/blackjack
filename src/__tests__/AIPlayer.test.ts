@@ -50,7 +50,7 @@ describe('AIPlayer', () => {
       maxSplits: 3,
       canResplitAces: false,
       canHitSplitAces: false,
-      insuranceAllowed: true,
+      insuranceAllowed: true, midShoeEntry: true,
       doubleOn: 'any',
     };
     strategy = new BasicStrategy(rules);

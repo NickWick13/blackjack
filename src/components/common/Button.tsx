@@ -1,5 +1,5 @@
 import { memo, CSSProperties, MouseEvent } from 'react';
-import { theme, buttonStyles, mergeStyles, getOpacity, getCursor } from '../../styles';
+import { buttonStyles, mergeStyles, getOpacity, getCursor } from '../../styles';
 
 export type ButtonVariant = 'primary' | 'success' | 'warning' | 'danger' | 'secondary' | 'info';
 export type ButtonSize = 'sm' | 'md' | 'lg';

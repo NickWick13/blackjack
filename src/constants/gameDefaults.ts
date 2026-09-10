@@ -15,6 +15,7 @@ export const VEGAS_STRIP_RULES: GameRules = {
   canResplitAces: false,
   canHitSplitAces: false,
   insuranceAllowed: true,
+  midShoeEntry: true,
   doubleOn: 'any',
 };
 
@@ -30,6 +31,7 @@ export const SINGLE_DECK_RULES: GameRules = {
   canResplitAces: false,
   canHitSplitAces: false,
   insuranceAllowed: true,
+  midShoeEntry: false, // tighter game: no jumping in mid-shoe
   doubleOn: '10-11',
 };
 
@@ -45,6 +47,7 @@ export const ATLANTIC_CITY_RULES: GameRules = {
   canResplitAces: false,
   canHitSplitAces: false,
   insuranceAllowed: true,
+  midShoeEntry: true,
   doubleOn: 'any',
 };
 

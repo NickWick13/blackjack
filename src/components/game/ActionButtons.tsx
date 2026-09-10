@@ -4,7 +4,6 @@ import { useGame } from '../../context/GameContext';
 import { useGameLogic } from '../../hooks/useGameLogic';
 import { useAIPlayer } from '../../hooks/useAIPlayer';
 import { isPair } from '../../lib/deck/Card';
-import { theme } from '../../styles';
 import { Button } from '../common/Button';
 
 export const ActionButtons = memo(function ActionButtons() {

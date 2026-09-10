@@ -15,13 +15,13 @@
   "errorDetected": "Error Detected",
   "retry": "Retry",
   "waitingForDecision": "Waiting for next decision...",
-
   "reasoning": {
     "bet": {
       "favorable": "favorable",
       "unfavorable": "unfavorable",
       "neutral": "neutral",
-      "template": "True Count: {{trueCount}} ({{countDesc}}), Betting {{units}} units = ${{betAmount}}"
+      "template": "True Count: {{trueCount}} ({{countDesc}}), Betting {{units}} units = ${{betAmount}}",
+      "kellyTemplate": "TC {{trueCount}} ({{countDesc}}): ${{betAmount}} x {{spots}}자리 = ${{total}}, 자금의 {{percent}}%"
     },
     "action": {
       "soft": "Soft",
@@ -35,13 +35,27 @@
       "insufficientBalance": "True Count +{{trueCount}} favors insurance, but insufficient balance"
     }
   },
-
   "status": {
     "dealerPlaying": "Dealer playing...",
     "waitingNextRound": "Waiting {{seconds}}s before next round...",
     "startingNextRound": "Starting next round...",
     "aiStopped": "AI stopped: {{reason}}",
     "insufficientBalance": "Insufficient balance to start AI",
-    "aiPausedRuleChange": "AI paused due to rule change"
+    "aiPausedRuleChange": "AI paused due to rule change",
+    "backCounting": "백카운팅: TC {{trueCount}} - 더 좋은 슈를 기다리는 중",
+    "leftTable": "슈가 소진됨 - 새 슈로 이동"
+  },
+  "backCountingLabel": "백카운팅",
+  "spreadSpotsLabel": "베팅 자리 확장",
+  "backCountingHint": "뒤에서 카운팅하다가 카운트가 좋을 때만 참가 (다른 플레이어 필요)",
+  "spreadSpotsHint": "카운트가 높으면 베팅 자리를 늘립니다",
+  "bankrollLabel": "자금 관리",
+  "kellyOf": "{{fraction}} 켈리",
+  "kellyHint": "베팅은 현재 자금의 비율이라 잃으면 자동으로 줄어듭니다. 하프 켈리는 고정 베팅과 비슷한 성장에 파산 위험이 거의 없습니다.",
+  "kellyLevel": {
+    "0_25": "보수적",
+    "0_5": "표준",
+    "0_75": "공격적",
+    "1": "풀"
   }
 }

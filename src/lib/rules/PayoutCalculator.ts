@@ -1,6 +1,5 @@
 import { PlayerHand, GameRules } from '../../types/game.types';
 import { HandResult } from '../../types/stats.types';
-import { HandEvaluator } from '../hand/HandEvaluator';
 
 /**
  * Round to whole cents.

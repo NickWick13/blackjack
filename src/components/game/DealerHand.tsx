@@ -11,7 +11,6 @@ interface DealerHandProps {
 
 export const DealerHand = memo(function DealerHand({ cards, hideHoleCard }: DealerHandProps) {
   const { t } = useTranslation(['common', 'hand']);
-  const visibleCards = hideHoleCard && cards.length > 1 ? [cards[0]] : cards;
   const displayValue = hideHoleCard && cards.length > 1
     ? HandEvaluator.calculateValue([cards[0]])
     : HandEvaluator.calculateValue(cards);

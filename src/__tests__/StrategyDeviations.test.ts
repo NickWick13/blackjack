@@ -29,7 +29,7 @@ const hand = (cards: Card[]): PlayerHand => ({
 const rules: GameRules = {
   deckCount: 6, penetration: 0.75, dealerHitsSoft17: true, blackjackPayout: 1.5,
   doubleAfterSplit: true, lateSurrender: true, maxSplits: 3, canResplitAces: false,
-  canHitSplitAces: false, insuranceAllowed: true, doubleOn: 'any',
+  canHitSplitAces: false, insuranceAllowed: true, midShoeEntry: true, doubleOn: 'any',
 };
 
 const makeAI = (set = ILLUSTRIOUS_18) =>
