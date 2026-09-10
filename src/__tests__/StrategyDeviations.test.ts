@@ -39,9 +39,13 @@ describe('Strategy deviations', () => {
   describe('every deviation declares its comparison direction', () => {
     it.each(Object.entries(SYSTEM_STRATEGY_MAP))('%s', (_id, set) => {
       for (const d of set.deviations) {
-        expect(['gte', 'lte']).toContain(d.direction);
-        // The description is the source of truth for the intended direction
-        expect(d.direction).toBe(d.description.includes('<=') ? 'lte' : 'gte');
+        expect(['gte', 'lte', 'gt', 'lt']).toContain(d.direction);
+
+        // Where the description states the comparison, it must agree - the
+        // direction can never be inferred from the sign of the threshold
+        if (d.description.includes('<=')) expect(d.direction).toBe('lte');
+        else if (d.description.includes('>=')) expect(d.direction).toBe('gte');
+        else if (/below/i.test(d.description)) expect(d.direction).toBe('lt');
       }
     });
   });
@@ -106,5 +110,56 @@ describe('Strategy deviations', () => {
       expect(resolver.resolveDeviation(info, card('10'), 5)?.deviationAction).toBe('S');
       expect(resolver.resolveDeviation(info, card('10'), -1)).toBeUndefined();
     });
+  });
+});
+
+describe('FELT-F published index tables', () => {
+  const felt = SYSTEM_STRATEGY_MAP['felt'];
+  const find = (hand: string, dealer: string) =>
+    felt.deviations.find(d => d.hand === hand && d.dealer === dealer);
+
+  it('insures at the six-deck index, not a scaled Hi-Lo one', () => {
+    // The published table reads: 1 deck TC 3, 2 decks TC 5, 4/6/8 decks TC 6
+    expect(find('any', 'A')).toMatchObject({ threshold: 6, direction: 'gte' });
+  });
+
+  it('adds the surrenders basic strategy does not make', () => {
+    expect(find('15', '9')).toMatchObject({ deviationAction: 'SU', threshold: 4, direction: 'gte' });
+    expect(find('14', '10')).toMatchObject({ deviationAction: 'SU', threshold: 5, direction: 'gte' });
+    expect(find('13', '10')).toMatchObject({ deviationAction: 'SU', threshold: 13, direction: 'gte' });
+    expect(find('8,8', '10')).toMatchObject({ deviationAction: 'SU', threshold: 1, direction: 'gte' });
+  });
+
+  it('stops surrendering below the index where basic strategy would', () => {
+    // Basic strategy surrenders 16 vs 9 always; the table says only from -1 up
+    expect(find('16', '9')).toMatchObject({ deviationAction: 'H', threshold: -1, direction: 'lt' });
+    expect(find('16', '10')).toMatchObject({ deviationAction: 'H', threshold: -6, direction: 'lt' });
+  });
+
+  it('carries the soft and hard double indices', () => {
+    expect(find('A8', '6')).toMatchObject({ deviationAction: 'DH', threshold: 0 });
+    expect(find('A7', '2')).toMatchObject({ deviationAction: 'DH', threshold: 1 });
+    expect(find('10', '10')).toMatchObject({ deviationAction: 'DH', threshold: 13 });
+    expect(find('9', '7')).toMatchObject({ deviationAction: 'DH', threshold: 10 });
+    expect(find('8', '6')).toMatchObject({ deviationAction: 'DH', threshold: 5 });
+  });
+
+  it('stops doubling below the index where basic strategy would', () => {
+    expect(find('11', 'A')).toMatchObject({ deviationAction: 'DH', threshold: 2, direction: 'gte' });
+    expect(find('9', '4')).toMatchObject({ deviationAction: 'H', threshold: -5, direction: 'lt' });
+  });
+
+  it('actually changes play at the published counts', () => {
+    const ai = makeAI(felt);
+    const soft19 = hand([card('A'), card('8')]);
+
+    // A8 vs 6: stand below TC 0, double at 0 and above
+    expect(ai.decideAction(soft19, card('6'), true, false, false, -1).action).toBe('stand');
+    expect(ai.decideAction(soft19, card('6'), true, false, false, 0).action).toBe('doubleDown');
+
+    // 16 vs 9: basic surrenders, the table hits below -1
+    const hard16 = hand([card('10'), card('6')]);
+    expect(ai.decideAction(hard16, card('9'), false, false, true, 0).action).toBe('surrender');
+    expect(ai.decideAction(hard16, card('9'), false, false, true, -3).action).toBe('hit');
   });
 });

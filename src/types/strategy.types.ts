@@ -50,10 +50,16 @@ export interface StrategyDeviation {
 
   /**
    * Comparison direction for `threshold`
-   * - 'gte': apply the deviation when count >= threshold
-   * - 'lte': apply the deviation when count <= threshold
+   * - 'gte': apply when count >= threshold
+   * - 'lte': apply when count <= threshold
+   * - 'gt' / 'lt': the strict versions
+   *
+   * Published index tables need the strict forms as well as the inclusive ones.
+   * A table that reads "surrender 16 vs 9 at index -1" means surrender at -1 and
+   * above, and *hit* below it - which is a departure from basic strategy in the
+   * other direction, and only 'lt' states it exactly.
    */
-  direction: 'gte' | 'lte';
+  direction: 'gte' | 'lte' | 'gt' | 'lt';
 
   /**
    * Human-readable description

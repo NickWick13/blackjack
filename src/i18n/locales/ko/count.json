@@ -45,7 +45,8 @@
     "uston_apc_indices": "Uston APC 인덱스",
     "felt_indices": "FELT 인덱스",
     "reko_indices": "REKO 인덱스",
-    "rapc_indices": "RAPC 인덱스"
+    "rapc_indices": "RAPC 인덱스",
+    "felt_f_indices": "FELT-F 인덱스"
   },
   "changeWarningTitle": "Change Counting System?",
   "changeWarningMessage": "Changing the counting system will reset the running count and true count to zero. Continue?",

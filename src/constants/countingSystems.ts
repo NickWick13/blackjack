@@ -401,10 +401,10 @@ export const FELT: CountingSystem = {
   isBalanced: true,
   bettingCorrelation: 0.98,
   playingEfficiency: 0.55,
-  strategySetId: 'felt_indices',
+  strategySetId: 'felt_f_indices',
   insuranceIndex: 6,
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.006552, slope: 0.002910 },
+  edgeModel: { intercept: 0.006120, slope: 0.001874 },
   betThresholds: [2, 4, 6, 8],
 };
 

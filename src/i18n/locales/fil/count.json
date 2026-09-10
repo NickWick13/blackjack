@@ -45,7 +45,8 @@
     "uston_apc_indices": "Uston APC Indices",
     "felt_indices": "FELT Indices",
     "reko_indices": "REKO Indices",
-    "rapc_indices": "RAPC Indices"
+    "rapc_indices": "RAPC Indices",
+    "felt_f_indices": "FELT-F Indices"
   },
   "changeWarningTitle": "Change Counting System?",
   "changeWarningMessage": "Changing the counting system will reset the running count and true count to zero. Continue?",

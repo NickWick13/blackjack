@@ -45,7 +45,8 @@
     "uston_apc_indices": "Uston APC 指數",
     "felt_indices": "FELT 指數",
     "reko_indices": "REKO 指數",
-    "rapc_indices": "RAPC 指數"
+    "rapc_indices": "RAPC 指數",
+    "felt_f_indices": "FELT-F 指數"
   },
   "changeWarningTitle": "更改算牌系統？",
   "changeWarningMessage": "更改算牌系統將重置流水計數和真實計數至零。是否繼續？",

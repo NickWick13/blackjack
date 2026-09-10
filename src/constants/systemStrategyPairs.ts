@@ -23,10 +23,10 @@ import {
   HI_OPT_I_INDICES,
   HI_OPT_II_INDICES,
   USTON_APC_INDICES,
-  FELT_INDICES,
   RAPC_INDICES,
 } from './strategies/scaledIndices';
 import { REKO_INDICES } from './strategies/rekoIndices';
+import { FELT_F_INDICES } from './strategies/feltIndices';
 
 /**
  * Map of counting system ID to its paired strategy set
@@ -38,7 +38,7 @@ export const SYSTEM_STRATEGY_MAP: Record<string, StrategySet> = {
   'hi-opt-i': HI_OPT_I_INDICES,
   'hi-opt-ii': HI_OPT_II_INDICES,
   'uston-apc': USTON_APC_INDICES,
-  'felt': FELT_INDICES,
+  'felt': FELT_F_INDICES,
   'reko': REKO_INDICES,
   'rapc': RAPC_INDICES,
   'ko': KO_PREFERRED,

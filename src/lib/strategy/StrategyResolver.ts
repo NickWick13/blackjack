@@ -149,10 +149,12 @@ export class StrategyResolver {
    * @returns true if deviation should be applied
    */
   shouldDeviate(deviation: StrategyDeviation, effectiveCount: number): boolean {
-    if (deviation.direction === 'lte') {
-      return effectiveCount <= deviation.threshold;
+    switch (deviation.direction) {
+      case 'lte': return effectiveCount <= deviation.threshold;
+      case 'lt': return effectiveCount < deviation.threshold;
+      case 'gt': return effectiveCount > deviation.threshold;
+      default: return effectiveCount >= deviation.threshold;
     }
-    return effectiveCount >= deviation.threshold;
   }
 
   /**
@@ -181,7 +183,8 @@ export class StrategyResolver {
 
     // Most extreme threshold wins (highest for 'gte', lowest for 'lte')
     return applicable.reduce((best, d) => {
-      const score = (x: StrategyDeviation) => (x.direction === 'lte' ? -x.threshold : x.threshold);
+      const score = (x: StrategyDeviation) =>
+        x.direction === 'lte' || x.direction === 'lt' ? -x.threshold : x.threshold;
       return score(d) > score(best) ? d : best;
     });
   }
