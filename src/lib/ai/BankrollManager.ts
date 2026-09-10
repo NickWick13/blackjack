@@ -28,10 +28,10 @@
  * Kept for reference and for the recommended-bankroll helper; the AI reads the
  * active system's own `edgeModel`, which is fitted over the counts it bets into.
  */
-export const EDGE_PER_TRUE_COUNT = 0.005575;
+export const EDGE_PER_TRUE_COUNT = 0.005597;
 
 /** Intercept of that same Hi-Lo line */
-export const BASE_EDGE = -0.002279;
+export const BASE_EDGE = -0.002621;
 
 /** Variance of one round, per unit staked */
 export const ROUND_VARIANCE = 1.311;

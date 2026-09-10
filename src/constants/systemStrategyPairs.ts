@@ -10,7 +10,7 @@
  * - Omega II ↔ Omega II Matrix
  * - Zen Count ↔ Zen Indices
  * - CAC2 ↔ Catch 22
- * - Hi-Opt I / Hi-Opt II / Uston APC ↔ Illustrious 18 thresholds scaled to their level
+ * - Hi-Opt I / Hi-Opt II / Uston APC / RAPC ↔ index tables measured from this engine
  */
 
 import { StrategySet } from '../types/strategy.types';
@@ -19,12 +19,10 @@ import { KO_PREFERRED } from './strategies/koPreferred';
 import { OMEGA_MATRIX } from './strategies/omegaMatrix';
 import { ZEN_INDICES } from './strategies/zenIndices';
 import { CATCH_22 } from './strategies/catch22';
-import {
-  HI_OPT_I_INDICES,
-  HI_OPT_II_INDICES,
-  USTON_APC_INDICES,
-  RAPC_INDICES,
-} from './strategies/scaledIndices';
+import { HI_OPT_I_INDICES } from './strategies/hiOptIIndices';
+import { HI_OPT_II_INDICES } from './strategies/hiOptIIIndices';
+import { USTON_APC_INDICES } from './strategies/ustonApcIndices';
+import { RAPC_INDICES } from './strategies/rapcIndices';
 import { REKO_INDICES } from './strategies/rekoIndices';
 import { FELT_F_INDICES } from './strategies/feltIndices';
 

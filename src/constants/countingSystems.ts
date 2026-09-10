@@ -45,7 +45,7 @@ export const HI_LO: CountingSystem = {
   strategySetId: 'illustrious18',
   insuranceIndex: 3, // Take insurance at TC >= +3
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.002279, slope: 0.005575 },
+  edgeModel: { intercept: -0.002621, slope: 0.005597 },
   betThresholds: [1, 2, 3, 4], // Hi-Lo true count
 };
 
@@ -86,9 +86,9 @@ export const KO: CountingSystem = {
   bettingCorrelation: 0.98,
   playingEfficiency: 0.55,
   strategySetId: 'ko_preferred',
-  insuranceIndex: 3, // Take insurance at RC >= +3
+  insuranceIndex: 2, // measured crossing at RC 1.89 (was 3)
   tagSumPerDeck: 4, // Unbalanced: IRC = -4 x (decks - 1), pivot at RC 0
-  edgeModel: { intercept: 0.008043, slope: 0.002429 },
+  edgeModel: { intercept: 0.014413, slope: 0.001892 },
   betThresholds: [-4, -2, 0, 2], // Running count, anchored to the KO pivot
 };
 
@@ -131,9 +131,9 @@ export const OMEGA_II: CountingSystem = {
   bettingCorrelation: 0.99,
   playingEfficiency: 0.67,
   strategySetId: 'omega_matrix',
-  insuranceIndex: 6, // Take insurance at TC >= +6 (approximately 2x Hi-Lo)
+  insuranceIndex: 5, // measured crossing at TC 5.02 (was 6)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.003910, slope: 0.003088 },
+  edgeModel: { intercept: -0.002919, slope: 0.002954 },
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -177,9 +177,9 @@ export const ZEN_COUNT: CountingSystem = {
   bettingCorrelation: 0.96,
   playingEfficiency: 0.63,
   strategySetId: 'zen_indices',
-  insuranceIndex: 3, // Take insurance at TC >= +3
+  insuranceIndex: 5, // measured crossing at TC 4.75 (was 3)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.009562, slope: 0.003999 },
+  edgeModel: { intercept: -0.006618, slope: 0.003820 },
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -223,9 +223,9 @@ export const CAC2: CountingSystem = {
   bettingCorrelation: 0.98, // Estimated, similar to KO
   playingEfficiency: 0.60, // Estimated, between Hi-Lo and Omega II
   strategySetId: 'catch22',
-  insuranceIndex: 3, // Take insurance at TC >= +3
+  insuranceIndex: 5, // measured crossing at TC 4.75 (was 3)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.019716, slope: 0.005647 },
+  edgeModel: { intercept: -0.004223, slope: 0.003054 },
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -234,7 +234,7 @@ export const CAC2: CountingSystem = {
  *
  * Level: 1
  * Type: Balanced
- * Paired Strategy: Illustrious 18 thresholds (same level as Hi-Lo)
+ * Paired Strategy: Hi-Opt I Indices (measured from this engine)
  *
  * Card values:
  * - +1: 3, 4, 5, 6
@@ -269,7 +269,7 @@ export const HI_OPT_I: CountingSystem = {
   strategySetId: 'hi_opt_i_indices',
   insuranceIndex: 3,
   tagSumPerDeck: 0,
-  edgeModel: { intercept: 0.004530, slope: 0.001408 },
+  edgeModel: { intercept: 0.002777, slope: 0.004586 },
   betThresholds: [1, 2, 3, 4],
 };
 
@@ -310,9 +310,9 @@ export const HI_OPT_II: CountingSystem = {
   bettingCorrelation: 0.91,
   playingEfficiency: 0.67,
   strategySetId: 'hi_opt_ii_indices',
-  insuranceIndex: 6,
+  insuranceIndex: 4, // measured crossing at TC 4.40 (was 6)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.001189, slope: 0.003534 },
+  edgeModel: { intercept: -0.004855, slope: 0.003955 },
   betThresholds: [2, 4, 6, 8],
 };
 
@@ -356,9 +356,9 @@ export const USTON_APC: CountingSystem = {
   bettingCorrelation: 0.91,
   playingEfficiency: 0.69,
   strategySetId: 'uston_apc_indices',
-  insuranceIndex: 9,
+  insuranceIndex: 7, // measured crossing at TC 6.68 (was 9)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.009153, slope: 0.002311 },
+  edgeModel: { intercept: -0.007264, slope: 0.002340 },
   betThresholds: [3, 6, 9, 12],
 };
 
@@ -404,7 +404,7 @@ export const FELT: CountingSystem = {
   strategySetId: 'felt_f_indices',
   insuranceIndex: 6,
   tagSumPerDeck: 0,
-  edgeModel: { intercept: 0.006120, slope: 0.001874 },
+  edgeModel: { intercept: -0.005800, slope: 0.003397 },
   betThresholds: [2, 4, 6, 8],
 };
 
@@ -446,7 +446,7 @@ export const REKO: CountingSystem = {
   tagSumPerDeck: 4,
   // Published table rather than the KO formula
   initialRunningCounts: { 1: -1, 2: -5, 6: -20, 8: -27 },
-  edgeModel: { intercept: 0.006535, slope: 0.002841 },
+  edgeModel: { intercept: 0.011781, slope: 0.002551 },
   betThresholds: [-4, -2, 0, 2],
 };
 
@@ -493,9 +493,9 @@ export const RAPC: CountingSystem = {
   bettingCorrelation: 1.0,
   playingEfficiency: 0.53,
   strategySetId: 'rapc_indices',
-  insuranceIndex: 12,
+  insuranceIndex: 10, // measured crossing at TC 9.76 (was 12)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: 0.002032, slope: 0.001670 },
+  edgeModel: { intercept: -0.012866, slope: 0.002698 },
   betThresholds: [4, 8, 12, 16],
 };
 
