@@ -230,6 +230,139 @@ export const CAC2: CountingSystem = {
 };
 
 /**
+ * Hi-Opt I (Highly Optimum I)
+ *
+ * Level: 1
+ * Type: Balanced
+ * Paired Strategy: Illustrious 18 thresholds (same level as Hi-Lo)
+ *
+ * Card values:
+ * - +1: 3, 4, 5, 6
+ * -  0: 2, 7, 8, 9, A
+ * - -1: 10, J, Q, K
+ *
+ * Simpler than Hi-Lo to keep (fewer cards move the count) and better at playing
+ * decisions, but the Ace counts zero - it is designed to be run with a separate
+ * side count of Aces, which this app does not track.
+ */
+export const HI_OPT_I: CountingSystem = {
+  id: 'hi-opt-i',
+  name: 'Hi-Opt I',
+  values: {
+    '2': 0,
+    '3': 1,
+    '4': 1,
+    '5': 1,
+    '6': 1,
+    '7': 0,
+    '8': 0,
+    '9': 0,
+    '10': -1,
+    'J': -1,
+    'Q': -1,
+    'K': -1,
+    'A': 0, // Ace neutral - intended for use with an Ace side count
+  },
+  isBalanced: true,
+  bettingCorrelation: 0.88,
+  playingEfficiency: 0.61,
+  strategySetId: 'hi_opt_i_indices',
+  insuranceIndex: 3,
+  tagSumPerDeck: 0,
+  edgeModel: { intercept: 0.004530, slope: 0.001408 },
+  betThresholds: [1, 2, 3, 4],
+};
+
+/**
+ * Hi-Opt II (Highly Optimum II)
+ *
+ * Level: 2
+ * Type: Balanced
+ *
+ * Card values:
+ * - +2: 4, 5
+ * - +1: 2, 3, 6, 7
+ * -  0: 8, 9, A
+ * - -2: 10, J, Q, K
+ *
+ * Stronger at playing decisions than Hi-Opt I. Ace neutral, so it too expects an
+ * Ace side count for betting.
+ */
+export const HI_OPT_II: CountingSystem = {
+  id: 'hi-opt-ii',
+  name: 'Hi-Opt II',
+  values: {
+    '2': 1,
+    '3': 1,
+    '4': 2,
+    '5': 2,
+    '6': 1,
+    '7': 1,
+    '8': 0,
+    '9': 0,
+    '10': -2,
+    'J': -2,
+    'Q': -2,
+    'K': -2,
+    'A': 0, // Ace neutral
+  },
+  isBalanced: true,
+  bettingCorrelation: 0.91,
+  playingEfficiency: 0.67,
+  strategySetId: 'hi_opt_ii_indices',
+  insuranceIndex: 6,
+  tagSumPerDeck: 0,
+  edgeModel: { intercept: -0.001189, slope: 0.003534 },
+  betThresholds: [2, 4, 6, 8],
+};
+
+/**
+ * Uston APC (Advanced Point Count)
+ *
+ * Level: 3
+ * Type: Balanced
+ *
+ * Card values:
+ * - +3: 5
+ * - +2: 3, 4, 6, 7
+ * - +1: 2, 8
+ * -  0: A
+ * - -1: 9
+ * - -3: 10, J, Q, K
+ *
+ * The most demanding count here: three levels, every rank but the Ace carries a
+ * value. Highest playing efficiency of the set, again at the cost of an Ace that
+ * counts zero.
+ */
+export const USTON_APC: CountingSystem = {
+  id: 'uston-apc',
+  name: 'Uston APC',
+  values: {
+    '2': 1,
+    '3': 2,
+    '4': 2,
+    '5': 3,
+    '6': 2,
+    '7': 2,
+    '8': 1,
+    '9': -1,
+    '10': -3,
+    'J': -3,
+    'Q': -3,
+    'K': -3,
+    'A': 0, // Ace neutral
+  },
+  isBalanced: true,
+  bettingCorrelation: 0.91,
+  playingEfficiency: 0.69,
+  strategySetId: 'uston_apc_indices',
+  insuranceIndex: 9,
+  tagSumPerDeck: 0,
+  edgeModel: { intercept: -0.009153, slope: 0.002311 },
+  betThresholds: [3, 6, 9, 12],
+};
+
+/**
  * All available counting systems
  *
  * Use this array for UI display (counting system selector).
@@ -240,6 +373,9 @@ export const ALL_COUNTING_SYSTEMS: CountingSystem[] = [
   OMEGA_II,
   ZEN_COUNT,
   CAC2,
+  HI_OPT_I,
+  HI_OPT_II,
+  USTON_APC,
 ];
 
 /**

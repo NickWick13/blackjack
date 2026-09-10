@@ -34,5 +34,10 @@
   "indexCategoryStanding": "停牌偏差",
   "indexCategoryDoubling": "加倍偏差",
   "indexCategorySplitting": "分牌偏差",
-  "indexCategoryOther": "其他偏差"
+  "indexCategoryOther": "其他偏差",
+  "strategyName": {
+    "hi_opt_i_indices": "Hi-Opt I 指數",
+    "hi_opt_ii_indices": "Hi-Opt II 指數",
+    "uston_apc_indices": "Uston APC 指數"
+  }
 }

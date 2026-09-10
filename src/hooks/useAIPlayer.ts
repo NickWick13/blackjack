@@ -639,22 +639,24 @@ export function useAIPlayer() {
       return;
     }
 
-    // Seats sitting before the player act first - their cards are part of the
-    // count the AI is about to make a decision on
-    if (hasPendingSeats(state.computerPlayers, getComputerSeatsBeforePlayer(state))) {
-      logAIState('Waiting for the seats before us to play');
-      return;
-    }
-
     const dealerUpCard = state.dealerHand[0];
     if (!dealerUpCard) {
       console.error('[AI] dealerUpCard is undefined');
       return;
     }
 
-    // Insurance is offered before any other action on the hand
+    // Insurance comes first, before anything else at the table. It has to: the
+    // seats sitting before the player wait for the insurance decision, so
+    // waiting for them here instead would deadlock the round.
     if (isInsurancePending()) {
       decideInsurance();
+      return;
+    }
+
+    // Seats sitting before the player act next - their cards are part of the
+    // count the AI is about to make a decision on
+    if (hasPendingSeats(state.computerPlayers, getComputerSeatsBeforePlayer(state))) {
+      logAIState('Waiting for the seats before us to play');
       return;
     }
 

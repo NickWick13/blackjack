@@ -8,7 +8,6 @@ import { ComputerPlayerHand } from './ComputerPlayerHand';
 import { TableControls } from './TableControls';
 import { ActionButtons } from './ActionButtons';
 import { BettingControls } from './BettingControls';
-import { InsuranceControls } from './InsuranceControls';
 import { StrategyHint } from '../strategy/StrategyHint';
 import { CompactCountDisplay } from '../counting/CompactCountDisplay';
 import { CompactStatsDisplay } from '../statistics/CompactStatsDisplay';
@@ -257,10 +256,7 @@ export function GameBoard() {
           ) : ''}
         </div>
 
-        {/* Insurance Controls (Modal) */}
-        <InsuranceControls />
-
-        {/* Unified Action & Control Buttons - All buttons in one row */}
+          {/* Unified Action & Control Buttons - All buttons in one row */}
         <div style={{ textAlign: 'center', marginTop: theme.spacing.lg, minHeight: '60px' }}>
           <div style={{ display: 'flex', gap: theme.spacing.sm, justifyContent: 'center', flexWrap: 'wrap' }}>
             {/* Action Buttons */}

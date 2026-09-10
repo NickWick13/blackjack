@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { CountingSystem } from '../../types/game.types';
-import { HI_LO, KO, OMEGA_II, ZEN_COUNT, CAC2 } from '../../constants/gameDefaults';
+import { ALL_COUNTING_SYSTEMS } from '../../constants/countingSystems';
 import { CountingSystemWarning } from './CountingSystemWarning';
 import { getEffectiveCount, getActiveStrategySet } from '../../context/gameSelectors';
 
@@ -65,6 +65,7 @@ export function CompactCountDisplay() {
 
   const renderSystemButton = (system: CountingSystem, systemId: string) => (
     <div
+      key={systemId}
       style={{ position: 'relative', display: 'inline-block' }}
       onMouseEnter={() => setHoveredSystem(systemId)}
       onMouseLeave={() => setHoveredSystem(null)}
@@ -209,11 +210,8 @@ export function CompactCountDisplay() {
             flexWrap: 'wrap',
           }}
         >
-          {renderSystemButton(HI_LO, 'hi-lo')}
-          {renderSystemButton(KO, 'ko')}
-          {renderSystemButton(OMEGA_II, 'omega-ii')}
-          {renderSystemButton(ZEN_COUNT, 'zen')}
-          {renderSystemButton(CAC2, 'cac2')}
+          {/* Driven by the constants, so a new system shows up here on its own */}
+          {ALL_COUNTING_SYSTEMS.map(system => renderSystemButton(system, system.id))}
         </div>
 
         {/* Count Display - Compact Layout */}

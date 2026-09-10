@@ -3,5 +3,7 @@
   "stand": "停牌",
   "double": "加倍",
   "split": "分牌",
-  "surrender": "投降"
+  "surrender": "投降",
+  "insurance": "保險",
+  "insuranceCost": "保險費 ${{amount}}，賠率 2:1"
 }

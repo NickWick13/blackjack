@@ -4,12 +4,14 @@ import { useGame } from '../../context/GameContext';
 import { useGameLogic } from '../../hooks/useGameLogic';
 import { useAIPlayer } from '../../hooks/useAIPlayer';
 import { isPair } from '../../lib/deck/Card';
+import { isInsuranceDecisionPending, getTotalBet } from '../../context/gameSelectors';
+import { formatMoney } from '../../lib/utils/formatMoney';
 import { Button } from '../common/Button';
 
 export const ActionButtons = memo(function ActionButtons() {
   const { t } = useTranslation('actions');
   const { state } = useGame();
-  const { hit, stand, doubleDown, split, surrender } = useGameLogic();
+  const { hit, stand, doubleDown, split, surrender, takeInsurance } = useGameLogic();
   const { aiState } = useAIPlayer();
 
   // Disable all actions when AI is playing
@@ -79,6 +81,15 @@ export const ActionButtons = memo(function ActionButtons() {
     return true;
   }, [isAIPlaying, state.phase, currentHand, state.rules]);
 
+  // Insurance sits alongside the other actions rather than interrupting with a
+  // dialog. Taking any other action waves it off, exactly like a real table.
+  const insuranceCost = getTotalBet(state) / 2;
+  const canInsure = useMemo(() => {
+    if (isAIPlaying) return false;
+    if (!isInsuranceDecisionPending(state)) return false;
+    return state.balance >= insuranceCost;
+  }, [isAIPlaying, state, insuranceCost]);
+
   // Render buttons directly without wrapper for inline display
   return (
     <>
@@ -123,6 +134,16 @@ export const ActionButtons = memo(function ActionButtons() {
             onClick={surrender}
           >
             {t('surrender')}
+          </Button>
+          <Button
+            variant="warning"
+            size="md"
+            disabled={!canInsure}
+            onClick={takeInsurance}
+            title={canInsure ? t('insuranceCost', { amount: formatMoney(insuranceCost) }) : undefined}
+          >
+            {t('insurance')}
+            {canInsure ? ` $${formatMoney(insuranceCost)}` : ''}
           </Button>
         </>
       )}

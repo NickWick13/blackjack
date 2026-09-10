@@ -105,7 +105,19 @@ export function createInitialState(): GameState {
   };
 }
 
+/** Actions that only make sense while the player still has a hand to play */
+const PLAYER_TURN_ACTIONS = new Set([
+  'HIT', 'STAND', 'DOUBLE_DOWN', 'SPLIT', 'SURRENDER',
+  'HIT_CARD', 'DOUBLE_DOWN_CARD', 'SPLIT_CARDS',
+]);
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
+  // Waving insurance off lets the dealer peek, and that peek can end the round
+  // before the action the player meant to take ever reaches the table.
+  if (PLAYER_TURN_ACTIONS.has(action.type) && state.phase !== 'player_turn') {
+    return state;
+  }
+
   switch (action.type) {
     case 'SET_RULES':
       return {

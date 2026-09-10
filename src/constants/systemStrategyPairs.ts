@@ -10,6 +10,7 @@
  * - Omega II ↔ Omega II Matrix
  * - Zen Count ↔ Zen Indices
  * - CAC2 ↔ Catch 22
+ * - Hi-Opt I / Hi-Opt II / Uston APC ↔ Illustrious 18 thresholds scaled to their level
  */
 
 import { StrategySet } from '../types/strategy.types';
@@ -18,6 +19,11 @@ import { KO_PREFERRED } from './strategies/koPreferred';
 import { OMEGA_MATRIX } from './strategies/omegaMatrix';
 import { ZEN_INDICES } from './strategies/zenIndices';
 import { CATCH_22 } from './strategies/catch22';
+import {
+  HI_OPT_I_INDICES,
+  HI_OPT_II_INDICES,
+  USTON_APC_INDICES,
+} from './strategies/scaledIndices';
 
 /**
  * Map of counting system ID to its paired strategy set
@@ -26,6 +32,9 @@ import { CATCH_22 } from './strategies/catch22';
  */
 export const SYSTEM_STRATEGY_MAP: Record<string, StrategySet> = {
   'hi-lo': ILLUSTRIOUS_18,
+  'hi-opt-i': HI_OPT_I_INDICES,
+  'hi-opt-ii': HI_OPT_II_INDICES,
+  'uston-apc': USTON_APC_INDICES,
   'ko': KO_PREFERRED,
   'omega-ii': OMEGA_MATRIX,
   'zen': ZEN_INDICES,

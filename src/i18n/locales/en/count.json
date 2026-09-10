@@ -13,14 +13,20 @@
     "ko": "KO",
     "omega-ii": "Omega II",
     "zen": "Zen",
-    "cac2": "CAC2"
+    "cac2": "CAC2",
+    "hi-opt-i": "Hi-Opt I",
+    "hi-opt-ii": "Hi-Opt II",
+    "uston-apc": "Uston APC"
   },
   "systemDescription": {
     "hi-lo": "+1: 2, 3, 4, 5, 6\n 0: 7, 8, 9\n-1: 10, J, Q, K, A\nBalanced system, easy to learn, best for beginners",
     "ko": "+1: 2, 3, 4, 5, 6, 7\n 0: 8, 9\n-1: 10, J, Q, K, A\nUnbalanced system, no true count conversion needed",
     "omega-ii": "+2: 4, 5, 6\n+1: 2, 3, 7\n 0: 8, A\n-1: 9\n-2: 10, J, Q, K\nLevel 2 system, higher accuracy",
     "zen": "+2: 4, 5, 6\n+1: 2, 3, 7\n 0: 8, 9\n-1: A\n-2: 10, J, Q, K\nBalanced system, high precision",
-    "cac2": "+2: 3, 4, 5\n+1: 2, 6, 7\n 0: 8, 9\n-1: A\n-2: 10, J, Q, K\nLevel 2 system, 22 strategy deviations"
+    "cac2": "+2: 3, 4, 5\n+1: 2, 6, 7\n 0: 8, 9\n-1: A\n-2: 10, J, Q, K\nLevel 2 system, 22 strategy deviations",
+    "hi-opt-i": "+1: 3, 4, 5, 6\n 0: 2, 7, 8, 9, A\n-1: 10, J, Q, K\nBalanced level-1. Ace counts zero - meant to be run with an Ace side count",
+    "hi-opt-ii": "+2: 4, 5\n+1: 2, 3, 6, 7\n 0: 8, 9, A\n-2: 10, J, Q, K\nBalanced level-2, strong at playing decisions. Ace neutral",
+    "uston-apc": "+3: 5\n+2: 3, 4, 6, 7\n+1: 2, 8\n 0: A\n-1: 9\n-3: 10, J, Q, K\nBalanced level-3, the most demanding count here. Ace neutral"
   },
   "strategyName": {
     "illustrious18": "Illustrious 18",

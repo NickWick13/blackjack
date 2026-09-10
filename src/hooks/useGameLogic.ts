@@ -4,6 +4,7 @@ import { useGame } from '../context/GameContext';
 import { HandEvaluator } from '../lib/hand/HandEvaluator';
 import { playComputerTurn } from '../lib/ai/ComputerPlayer';
 import {
+  isInsuranceDecisionPending,
   getSeatOrder,
   getComputerSeatsBeforePlayer,
   getComputerSeatsAfterPlayer,
@@ -98,7 +99,27 @@ export function useGameLogic() {
     });
   }, [state, dispatch, shoe]);
 
+  /**
+   * Taking any other action waves insurance off, which is when the dealer peeks.
+   * That peek can end the round outright, so the action itself is guarded on the
+   * phase inside the reducer.
+   */
+  const declineInsuranceIfPending = useCallback(() => {
+    if (isInsuranceDecisionPending(state)) {
+      dispatch({ type: 'DECLINE_INSURANCE' });
+    }
+  }, [dispatch, state]);
+
+  const takeInsurance = useCallback(() => {
+    dispatch({ type: 'TAKE_INSURANCE' });
+  }, [dispatch]);
+
+  const declineInsurance = useCallback(() => {
+    dispatch({ type: 'DECLINE_INSURANCE' });
+  }, [dispatch]);
+
   const hit = useCallback(() => {
+    declineInsuranceIfPending();
     const card = shoe.deal();
     // Use compound action to batch updates (reduces renders from 3 to 1)
     dispatch({
@@ -107,13 +128,15 @@ export function useGameLogic() {
       cardsRemaining: shoe.cardsRemaining(),
       totalCards: shoe.getTotalCards(),
     });
-  }, [dispatch, shoe]);
+  }, [declineInsuranceIfPending, dispatch, shoe]);
 
   const stand = useCallback(() => {
+    declineInsuranceIfPending();
     dispatch({ type: 'STAND' });
-  }, [dispatch]);
+  }, [declineInsuranceIfPending, dispatch]);
 
   const doubleDown = useCallback(() => {
+    declineInsuranceIfPending();
     const card = shoe.deal();
     // Use compound action to batch updates (reduces renders from 3 to 1)
     dispatch({
@@ -125,6 +148,7 @@ export function useGameLogic() {
   }, [dispatch, shoe]);
 
   const split = useCallback(() => {
+    declineInsuranceIfPending();
     const card1 = shoe.deal();
     const card2 = shoe.deal();
     // Use compound action to batch updates (reduces renders from 4 to 1)
@@ -134,11 +158,12 @@ export function useGameLogic() {
       cardsRemaining: shoe.cardsRemaining(),
       totalCards: shoe.getTotalCards(),
     });
-  }, [dispatch, shoe]);
+  }, [declineInsuranceIfPending, dispatch, shoe]);
 
   const surrender = useCallback(() => {
+    declineInsuranceIfPending();
     dispatch({ type: 'SURRENDER' });
-  }, [dispatch]);
+  }, [declineInsuranceIfPending, dispatch]);
 
   /**
    * Play a list of computer seats, one whole turn each, spaced out so the cards
@@ -320,6 +345,8 @@ export function useGameLogic() {
     doubleDown,
     split,
     surrender,
+    takeInsurance,
+    declineInsurance,
     playDealerHand,
     playSeatsBeforePlayer,
     newRound,

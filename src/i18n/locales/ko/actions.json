@@ -3,5 +3,7 @@
   "stand": "Stand",
   "double": "Double",
   "split": "Split",
-  "surrender": "Surrender"
+  "surrender": "Surrender",
+  "insurance": "보험",
+  "insuranceCost": "보험료 ${{amount}}, 2:1 지급"
 }

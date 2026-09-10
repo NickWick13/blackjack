@@ -3,5 +3,7 @@
   "stand": "Stand",
   "double": "Double",
   "split": "Split",
-  "surrender": "Surrender"
+  "surrender": "Surrender",
+  "insurance": "Insurance",
+  "insuranceCost": "Insurance costs ${{amount}}, pays 2:1"
 }
