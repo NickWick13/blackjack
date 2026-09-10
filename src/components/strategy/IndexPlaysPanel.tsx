@@ -137,10 +137,15 @@ export function IndexPlaysPanel() {
     }
   };
 
-  const thresholdStyle = (threshold: number): React.CSSProperties => ({
-    color: threshold >= 0 ? '#22c55e' : '#ef4444',
+  const thresholdStyle = (direction: StrategyDeviation['direction']): React.CSSProperties => ({
+    color: direction === 'gte' ? '#22c55e' : '#ef4444',
     fontWeight: 'bold',
   });
+
+  // The sign of a threshold does not tell you which way it is compared:
+  // "stand 16 vs 10 at RC >= -4" and "hit 12 vs 4 at TC <= 0" both exist.
+  const formatThreshold = (dev: StrategyDeviation) =>
+    `${dev.direction === 'gte' ? '\u2265' : '\u2264'} ${dev.threshold > 0 ? '+' : ''}${dev.threshold}`;
 
   const renderDeviationRows = (deviations: StrategyDeviation[]) => {
     return deviations.map((dev, idx) => (
@@ -157,8 +162,8 @@ export function IndexPlaysPanel() {
             {dev.deviationAction === 'take_insurance' ? 'INS' : dev.deviationAction}
           </span>
         </td>
-        <td style={{ ...tdStyle, ...thresholdStyle(dev.threshold) }}>
-          {dev.threshold > 0 ? `+${dev.threshold}` : dev.threshold}
+        <td style={{ ...tdStyle, ...thresholdStyle(dev.direction) }}>
+          {formatThreshold(dev)}
         </td>
         <td style={{ ...tdStyle, fontSize: '11px', color: '#9ca3af' }}>
           {dev.description}

@@ -26,6 +26,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'decline',
       deviationAction: 'take_insurance',
       threshold: 6,
+      direction: 'gte',
       description: 'Take insurance at TC >= +6',
     },
 
@@ -36,6 +37,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 0,
+      direction: 'gte',
       description: 'Stand on 16 vs 10 at TC >= 0',
     },
 
@@ -46,6 +48,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 7,
+      direction: 'gte',
       description: 'Stand on 16 vs 9 at TC >= +7',
     },
 
@@ -56,6 +59,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 6,
+      direction: 'gte',
       description: 'Stand on 15 vs 10 at TC >= +6',
     },
 
@@ -66,6 +70,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -1,
+      direction: 'lte',
       description: 'Hit 13 vs 2 at TC <= -1',
     },
 
@@ -76,6 +81,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -3,
+      direction: 'lte',
       description: 'Hit 13 vs 3 at TC <= -3',
     },
 
@@ -86,6 +92,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 5,
+      direction: 'gte',
       description: 'Stand on 12 vs 2 at TC >= +5',
     },
 
@@ -96,6 +103,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 2,
+      direction: 'gte',
       description: 'Stand on 12 vs 3 at TC >= +2',
     },
 
@@ -106,6 +114,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: 0,
+      direction: 'lte',
       description: 'Hit 12 vs 4 at TC <= 0',
     },
 
@@ -116,6 +125,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -2,
+      direction: 'lte',
       description: 'Hit 12 vs 5 at TC <= -2',
     },
 
@@ -126,6 +136,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -5,
+      direction: 'lte',
       description: 'Hit 12 vs 6 at TC <= -5',
     },
 
@@ -136,6 +147,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 9,
+      direction: 'gte',
       description: 'Double 10 vs 10 at TC >= +9',
     },
 
@@ -146,6 +158,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 8,
+      direction: 'gte',
       description: 'Double 10 vs A at TC >= +8',
     },
 
@@ -156,6 +169,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 4,
+      direction: 'gte',
       description: 'Double 9 vs 2 at TC >= +4',
     },
 
@@ -166,6 +180,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 7,
+      direction: 'gte',
       description: 'Double 9 vs 7 at TC >= +7',
     },
 
@@ -176,6 +191,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'S',
       deviationAction: 'SP',
       threshold: 9,
+      direction: 'gte',
       description: 'Split 10,10 vs 5 at TC >= +9',
     },
 
@@ -186,6 +202,7 @@ export const OMEGA_MATRIX: StrategySet = {
       basicAction: 'S',
       deviationAction: 'SP',
       threshold: 8,
+      direction: 'gte',
       description: 'Split 10,10 vs 6 at TC >= +8',
     },
   ],

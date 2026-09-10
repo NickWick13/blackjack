@@ -28,6 +28,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'decline',
       deviationAction: 'take_insurance',
       threshold: 3,
+      direction: 'gte',
       description: 'Take insurance at RC >= +3',
     },
 
@@ -38,6 +39,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: -4,
+      direction: 'gte',
       description: 'Stand on 16 vs 10 at RC >= -4 (Key Count)',
     },
 
@@ -48,6 +50,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -20,
+      direction: 'lte',
       description: 'Hit 12 vs 4 at RC <= -20 (IRC or below)',
     },
 
@@ -58,6 +61,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -20,
+      direction: 'lte',
       description: 'Hit 12 vs 5 at RC <= -20',
     },
 
@@ -68,6 +72,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -20,
+      direction: 'lte',
       description: 'Hit 12 vs 6 at RC <= -20',
     },
 
@@ -78,6 +83,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -20,
+      direction: 'lte',
       description: 'Hit 13 vs 2 at RC <= -20',
     },
 
@@ -88,6 +94,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -20,
+      direction: 'lte',
       description: 'Hit 13 vs 3 at RC <= -20',
     },
 
@@ -98,6 +105,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 4,
+      direction: 'gte',
       description: 'Double 11 vs A at RC >= +4 (Pivot)',
     },
 
@@ -108,6 +116,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 4,
+      direction: 'gte',
       description: 'Double 10 vs 10 at RC >= +4',
     },
 
@@ -118,6 +127,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 4,
+      direction: 'gte',
       description: 'Double 10 vs A at RC >= +4',
     },
 
@@ -128,6 +138,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 4,
+      direction: 'gte',
       description: 'Double 9 vs 2 at RC >= +4',
     },
 
@@ -138,6 +149,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 4,
+      direction: 'gte',
       description: 'Double 9 vs 7 at RC >= +4',
     },
 
@@ -148,6 +160,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'S',
       deviationAction: 'SP',
       threshold: 4,
+      direction: 'gte',
       description: 'Split 10,10 vs 5 at RC >= +4',
     },
 
@@ -158,6 +171,7 @@ export const KO_PREFERRED: StrategySet = {
       basicAction: 'S',
       deviationAction: 'SP',
       threshold: 4,
+      direction: 'gte',
       description: 'Split 10,10 vs 6 at RC >= +4',
     },
   ],

@@ -106,12 +106,19 @@ export function useGameLogic() {
     const dealerCards = [...state.dealerHand];
     dispatch({ type: 'UPDATE_COUNT', card: dealerCards[1] });
 
+    // The dealer only draws when a player hand is still live. With every hand
+    // busted or surrendered there is nothing to beat, and drawing anyway just
+    // burns cards out of the shoe.
+    const hasLiveHand = state.hands.some(
+      hand => hand.status !== 'bust' && hand.status !== 'surrender'
+    );
+
     // Dealer plays
     setTimeout(() => {
       let currentDealerHand = [...dealerCards];
 
       const playNext = () => {
-        if (dealerAI.shouldHit(currentDealerHand)) {
+        if (hasLiveHand && dealerAI.shouldHit(currentDealerHand)) {
           setTimeout(() => {
             const card = shoe.deal();
             currentDealerHand.push(card);
@@ -166,7 +173,7 @@ export function useGameLogic() {
 
       playNext();
     }, cardDelay);
-  }, [state.dealerHand, dispatch, shoe, dealerAI, cardDelay, resolveDelay]);
+  }, [state.dealerHand, state.hands, dispatch, shoe, dealerAI, cardDelay, resolveDelay]);
 
   const newRound = useCallback(() => {
     dispatch({ type: 'COMPLETE_ROUND' });

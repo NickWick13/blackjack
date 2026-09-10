@@ -3,6 +3,7 @@
   "insufficientBalance": "餘額不足",
   "betPlaced": "已下注。點擊發牌開始。",
   "blackjack": "21點！",
+  "dealerBlackjack": "莊家 Blackjack",
   "yourTurn": "您的回合",
   "dealerTurn": "莊家回合",
   "bust": "爆牌！",

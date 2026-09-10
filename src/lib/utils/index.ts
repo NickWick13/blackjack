@@ -4,3 +4,4 @@
  */
 
 export * from './cardHelpers';
+export * from './formatMoney';

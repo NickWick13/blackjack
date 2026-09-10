@@ -13,7 +13,7 @@ import {
   SOFT_HAND_STRATEGY_S17_DAS,
   PAIR_STRATEGY_S17_DAS,
 } from '../../constants/strategyTables.s17';
-import { normalizeRank, isFaceCard, getRankValueAceAsOne } from '../utils/cardHelpers';
+import { normalizeRank } from '../utils/cardHelpers';
 
 export class BasicStrategy {
   private rules: GameRules;
@@ -92,7 +92,9 @@ export class BasicStrategy {
     // Hard hands
     const handValue = HandEvaluator.calculateValue(playerCards);
     const key = `${handValue}_vs_${dealerValue}`;
-    const action = this.hardHandStrategy[key] || 'S'; // Default to stand if not found
+    // Totals below the table's first row (hard 4 from an unsplittable 2,2) must
+    // hit - defaulting everything to stand used to make the AI stand on 4.
+    const action = this.hardHandStrategy[key] || (handValue <= 11 ? 'H' : 'S');
 
     // Handle surrender
     if (action === 'SU' && canSurrender) {
@@ -123,20 +125,14 @@ export class BasicStrategy {
   }
 
   private getSoftHandKey(cards: Card[]): string {
-    // Find the non-Ace card values
-    let nonAceValue = 0;
-    for (const card of cards) {
-      if (card.rank !== 'A') {
-        nonAceValue += getRankValueAceAsOne(card.rank);
-      }
-    }
+    // A soft hand counts exactly one Ace as 11; the table row is named after the
+    // rest of the hand. Deriving it from the soft total keeps multi-Ace hands on
+    // the right row: A,A,5 is soft 17 -> "A6", not "A5".
+    const softTotal = HandEvaluator.calculateValue(cards);
+    const remainder = softTotal - 11;
 
-    // For multiple non-Ace cards, use the total
-    if (nonAceValue > 9) {
-      return `A${Math.min(nonAceValue, 9)}`;
-    }
-
-    return `A${nonAceValue}`;
+    // A,A (soft 12) maps to the "A1" row; anything above soft 20 clamps to A9
+    return `A${Math.min(Math.max(remainder, 1), 9)}`;
   }
 
   getActionDescription(action: StrategyAction): string {

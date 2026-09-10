@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { isPair } from '../../lib/deck/Card';
+import { HandEvaluator } from '../../lib/hand/HandEvaluator';
 import { StrategyResolver } from '../../lib/strategy/StrategyResolver';
 import { getActiveStrategySet, getEffectiveCount } from '../../context/gameSelectors';
 
@@ -40,6 +41,7 @@ export function StrategyHint() {
                          handToEvaluate.cards.length === 2 &&
                          state.hands.length === 1;
 
+
     // Get basic strategy action
     const basicAction = strategy.getOptimalAction(
       handToEvaluate.cards,
@@ -57,17 +59,22 @@ export function StrategyHint() {
     const isPairHand = isPair(handToEvaluate.cards);
     const pairRank = isPairHand ? handToEvaluate.cards[0].rank : undefined;
 
-    const deviation = resolver.findDeviation(
-      handToEvaluate.value,
+    // Soft/hard matters: a soft 16 (A,5) must not pick up the hard-16 index play
+    const deviation = resolver.resolveDeviation(
+      {
+        value: handToEvaluate.value,
+        isSoft: HandEvaluator.isSoft(handToEvaluate.cards),
+        isPair: isPairHand,
+        pairRank,
+      },
       dealerUpCard,
-      isPairHand,
-      pairRank
+      effectiveCount
     );
 
     let finalAction = basicAction;
     let deviationApplied = false;
 
-    if (deviation && resolver.shouldDeviate(deviation, effectiveCount)) {
+    if (deviation) {
       finalAction = deviation.deviationAction as any;
       deviationApplied = true;
     }

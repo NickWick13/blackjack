@@ -20,6 +20,7 @@ import { ErrorBoundary } from '../common/ErrorBoundary';
 import { Button } from '../common/Button';
 import { BalanceChartModal } from '../charts/BalanceChartModal';
 import { theme } from '../../styles';
+import { formatMoney } from '../../lib/utils/formatMoney';
 
 export function GameBoard() {
   const { t } = useTranslation(['common', 'game']);
@@ -66,11 +67,11 @@ export function GameBoard() {
             </h1>
             <div style={{ display: 'flex', justifyContent: 'center', gap: theme.spacing.md, fontSize: theme.typography.fontSize.base }}>
               <div>
-                {t('common:balance')}: <span style={{ color: theme.colors.success, fontWeight: theme.typography.fontWeight.bold }}>${state.balance}</span>
+                {t('common:balance')}: <span style={{ color: theme.colors.success, fontWeight: theme.typography.fontWeight.bold }}>${formatMoney(state.balance)}</span>
               </div>
               {state.currentBet > 0 && (
                 <div>
-                  {t('common:bet')}: <span style={{ color: theme.colors.warning, fontWeight: theme.typography.fontWeight.bold }}>${state.currentBet}</span>
+                  {t('common:bet')}: <span style={{ color: theme.colors.warning, fontWeight: theme.typography.fontWeight.bold }}>${formatMoney(state.currentBet)}</span>
                 </div>
               )}
             </div>

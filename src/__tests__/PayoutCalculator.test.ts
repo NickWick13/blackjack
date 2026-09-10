@@ -63,11 +63,12 @@ describe('PayoutCalculator', () => {
         expect(result200.payout).toBe(500); // 200 + 300
       });
 
-      it('should round DOWN blackjack payouts (player-unfavorable)', () => {
-        // Odd bet with 3:2: 27 * 2.5 = 67.5 → round down to 67
+      it('should pay blackjack exactly, including halves', () => {
+        // 27 * 2.5 = 67.5 - flooring this used to shave $0.50 off every
+        // blackjack paid on an odd bet (~0.06% of the player's total action)
         const hand27 = createHand(27, 21, 'blackjack');
         const result27 = PayoutCalculator.calculatePayout(hand27, 19, false, standardRules);
-        expect(result27.payout).toBe(67); // Floor of 67.5 (27 + 40.5)
+        expect(result27.payout).toBe(67.5); // 27 + 40.5
 
         // Odd bet with 6:5: 55 * 2.2 = 121 (no fraction in this case)
         const hand55 = createHand(55, 21, 'blackjack');
@@ -197,16 +198,14 @@ describe('PayoutCalculator', () => {
         expect(result200.payout).toBe(100);
       });
 
-      it('should round DOWN surrender payouts (player-unfavorable)', () => {
-        // Odd bet: 51 / 2 = 25.5 → round down to 25
+      it('should return exactly half the bet, including halves', () => {
         const hand51 = createHand(51, 15, 'surrender');
         const result51 = PayoutCalculator.calculatePayout(hand51, 20, false, standardRules);
-        expect(result51.payout).toBe(25); // Floor of 25.5
+        expect(result51.payout).toBe(25.5);
 
-        // Odd bet: 99 / 2 = 49.5 → round down to 49
         const hand99 = createHand(99, 16, 'surrender');
         const result99 = PayoutCalculator.calculatePayout(hand99, 10, false, standardRules);
-        expect(result99.payout).toBe(49); // Floor of 49.5
+        expect(result99.payout).toBe(49.5);
       });
     });
 
@@ -270,13 +269,10 @@ describe('PayoutCalculator', () => {
       expect(PayoutCalculator.calculateInsurancePayout(500, false)).toBe(0);
     });
 
-    it('should round DOWN insurance payouts (player-unfavorable)', () => {
-      // This scenario is unlikely since insurance is typically taken with even bets
-      // But if insurance bet itself is odd: 17 * 3 = 51 (no fraction)
+    it('should pay insurance exactly 2:1, including halves', () => {
       expect(PayoutCalculator.calculateInsurancePayout(17, true)).toBe(51);
-
-      // Fractional example would need non-integer insurance bet, which shouldn't happen
-      // but the Math.floor ensures safety
+      // Insurance is half the bet, so a $25 bet insures for $12.50
+      expect(PayoutCalculator.calculateInsurancePayout(12.5, true)).toBe(37.5);
     });
   });
 });

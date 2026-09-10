@@ -1,8 +1,33 @@
-import { GameState, PlayerHand } from '../types/game.types';
+import { GameState, GamePhase, PlayerHand } from '../types/game.types';
 import { GameAction } from './gameActions';
 import { HandEvaluator } from '../lib/hand/HandEvaluator';
 import { PayoutCalculator } from '../lib/rules/PayoutCalculator';
 import { VEGAS_STRIP_RULES, HI_LO, DEFAULT_STARTING_BALANCE } from '../constants/gameDefaults';
+import { getInitialRunningCount } from '../constants/countingSystems';
+
+/**
+ * Index of the next hand still waiting to be played, at or after `from`.
+ * Returns -1 when every hand is finished (bust / stand / surrender / blackjack).
+ */
+function nextActiveHandIndex(hands: PlayerHand[], from: number): number {
+  for (let i = from; i < hands.length; i++) {
+    if (hands[i].status === 'active') return i;
+  }
+  return -1;
+}
+
+/**
+ * Phase + activeHandIndex after a hand finishes (or after new hands appear).
+ * Once no hand is active the dealer plays.
+ */
+function advanceHands(hands: PlayerHand[], currentIndex: number) {
+  const next = nextActiveHandIndex(hands, currentIndex);
+  return {
+    phase: (next === -1 ? 'dealer_turn' : 'player_turn') as GamePhase,
+    activeHandIndex: next === -1 ? currentIndex : next,
+    allHandsComplete: next === -1,
+  };
+}
 
 export function createInitialState(): GameState {
   return {
@@ -47,7 +72,7 @@ export function createInitialState(): GameState {
       snapshots: [],
       maxSize: 1000,
     },
-    runningCount: 0,
+    runningCount: getInitialRunningCount(HI_LO, VEGAS_STRIP_RULES.deckCount),
     countingSystem: HI_LO,
     showStrategyHint: true,
     showCountDisplay: true,
@@ -65,6 +90,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         rules: action.rules,
         totalCards: action.rules.deckCount * 52,
         cardsRemaining: action.rules.deckCount * 52,
+        // Unbalanced systems anchor their initial running count to the deck count
+        runningCount: getInitialRunningCount(state.countingSystem, action.rules.deckCount),
       };
 
     case 'RESET_GAME':
@@ -88,12 +115,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'DEAL_INITIAL_CARDS': {
+      const playerBlackjack = HandEvaluator.isBlackjack(action.playerCards);
+      const dealerBlackjack = HandEvaluator.isBlackjack(action.dealerCards);
+
       const playerHand: PlayerHand = {
         id: 'hand-0',
         cards: action.playerCards,
         value: HandEvaluator.calculateValue(action.playerCards),
         bet: state.currentBet,
-        status: HandEvaluator.isBlackjack(action.playerCards) ? 'blackjack' : 'active',
+        status: playerBlackjack ? 'blackjack' : 'active',
         doubled: false,
         split: false,
         splitCount: 0,
@@ -101,9 +131,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const dealerValue = HandEvaluator.calculateValue([action.dealerCards[0]]);
 
+      // The dealer peeks at the hole card before the player acts. Without the
+      // peek the player could double or split into a dealt blackjack and lose
+      // that extra money, which is a European (no hole card) rule the strategy
+      // tables in this project are not written for.
+      // With an Ace up the insurance decision comes first, so the peek is
+      // deferred until insurance is taken or declined.
+      const insurancePending =
+        action.dealerCards[0].rank === 'A' && state.rules.insuranceAllowed && !playerBlackjack;
+      const roundEndsNow = playerBlackjack || (dealerBlackjack && !insurancePending);
+
       return {
         ...state,
-        phase: HandEvaluator.isBlackjack(action.playerCards) ? 'dealer_turn' : 'player_turn',
+        phase: roundEndsNow ? 'dealer_turn' : 'player_turn',
         hands: [playerHand],
         dealerHand: action.dealerCards,
         dealerValue,
@@ -111,7 +151,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         balance: state.balance - state.currentBet,
         lastBet: state.currentBet, // Remember this bet for next round
         activeHandIndex: 0,
-        message: HandEvaluator.isBlackjack(action.playerCards) ? 'blackjack' : 'yourTurn',
+        message: playerBlackjack
+          ? 'blackjack'
+          : dealerBlackjack && !insurancePending
+            ? 'dealerBlackjack'
+            : 'yourTurn',
         statistics: {
           ...state.statistics,
           totalWagered: state.statistics.totalWagered + state.currentBet,
@@ -120,25 +164,38 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'TAKE_INSURANCE': {
-      // Player-unfavorable rounding: round UP costs to player
-      const insuranceAmount = Math.ceil(state.currentBet / 2);
+      // Insurance is exactly half the original bet
+      const insuranceAmount = state.currentBet / 2;
       if (state.balance < insuranceAmount) {
         return { ...state, message: 'insufficientBalance' };
       }
+
+      // The peek happens right after the insurance decision
+      const dealerHasBlackjack = HandEvaluator.isBlackjack(state.dealerHand);
+
       return {
         ...state,
         insuranceBet: insuranceAmount,
         balance: state.balance - insuranceAmount,
-        message: 'insuranceTaken',
+        phase: dealerHasBlackjack ? 'dealer_turn' : state.phase,
+        message: dealerHasBlackjack ? 'dealerBlackjack' : 'insuranceTaken',
+        statistics: {
+          ...state.statistics,
+          insuranceTaken: state.statistics.insuranceTaken + 1,
+          totalWagered: state.statistics.totalWagered + insuranceAmount,
+        },
       };
     }
 
-    case 'DECLINE_INSURANCE':
+    case 'DECLINE_INSURANCE': {
+      const dealerHasBlackjack = HandEvaluator.isBlackjack(state.dealerHand);
       return {
         ...state,
         insuranceBet: -1, // -1 indicates insurance was declined
-        message: 'insuranceDeclined',
+        phase: dealerHasBlackjack ? 'dealer_turn' : state.phase,
+        message: dealerHasBlackjack ? 'dealerBlackjack' : 'insuranceDeclined',
       };
+    }
 
     case 'HIT': {
       const newHands = [...state.hands];
@@ -148,18 +205,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       if (currentHand.value > 21) {
         currentHand.status = 'bust';
-        // Move to next hand or dealer turn
-        const nextHandIndex = state.activeHandIndex + 1;
-        const allHandsComplete = nextHandIndex >= newHands.length;
-
         newHands[state.activeHandIndex] = currentHand;
+
+        const { phase, activeHandIndex } = advanceHands(newHands, state.activeHandIndex);
 
         return {
           ...state,
           hands: newHands,
-          phase: allHandsComplete ? 'dealer_turn' : 'player_turn',
-          activeHandIndex: allHandsComplete ? state.activeHandIndex : nextHandIndex,
-          message: currentHand.value > 21 ? 'bust' : 'yourTurn',
+          phase,
+          activeHandIndex,
+          message: 'bust',
         };
       }
 
@@ -173,20 +228,22 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'STAND': {
-      const nextHandIndex = state.activeHandIndex + 1;
-      const allHandsComplete = nextHandIndex >= state.hands.length;
-
       const newHands = [...state.hands];
       newHands[state.activeHandIndex] = {
         ...newHands[state.activeHandIndex],
         status: 'stand',
       };
 
+      const { phase, activeHandIndex, allHandsComplete } = advanceHands(
+        newHands,
+        state.activeHandIndex
+      );
+
       return {
         ...state,
         hands: newHands,
-        phase: allHandsComplete ? 'dealer_turn' : 'player_turn',
-        activeHandIndex: allHandsComplete ? state.activeHandIndex : nextHandIndex,
+        phase,
+        activeHandIndex,
         message: allHandsComplete ? 'dealerTurn' : 'yourTurn',
       };
     }
@@ -211,21 +268,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       newHands[state.activeHandIndex] = currentHand;
 
-      const nextHandIndex = state.activeHandIndex + 1;
-      const allHandsComplete = nextHandIndex >= newHands.length;
+      const { phase, activeHandIndex, allHandsComplete } = advanceHands(
+        newHands,
+        state.activeHandIndex
+      );
 
       return {
         ...state,
         hands: newHands,
         balance: state.balance - currentHand.bet / 2,
-        phase: allHandsComplete ? 'dealer_turn' : 'player_turn',
-        activeHandIndex: allHandsComplete ? state.activeHandIndex : nextHandIndex,
+        phase,
+        activeHandIndex,
         statistics: {
           ...state.statistics,
           doubleDowns: state.statistics.doubleDowns + 1,
           totalWagered: state.statistics.totalWagered + currentHand.bet / 2,
         },
-        message: currentHand.value > 21 ? 'bust' : 'dealerTurn',
+        message: currentHand.value > 21 ? 'bust' : (allHandsComplete ? 'dealerTurn' : 'yourTurn'),
       };
     }
 
@@ -281,10 +340,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         status: 'surrender',
       };
 
+      // Surrender only ends THIS hand. Jumping straight to the dealer left any
+      // remaining split hands unplayed - they were settled on whatever two cards
+      // they happened to be holding.
+      const { phase, activeHandIndex } = advanceHands(newHands, state.activeHandIndex);
+
       return {
         ...state,
         hands: newHands,
-        phase: 'dealer_turn',
+        phase,
+        activeHandIndex,
         statistics: {
           ...state.statistics,
           surrenders: state.statistics.surrenders + 1,
@@ -310,16 +375,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       if (currentHand.value > 21) {
         currentHand.status = 'bust';
-        const nextHandIndex = state.activeHandIndex + 1;
-        const allHandsComplete = nextHandIndex >= newHands.length;
         newHands[state.activeHandIndex] = currentHand;
+
+        const { phase, activeHandIndex } = advanceHands(newHands, state.activeHandIndex);
 
         return {
           ...state,
           hands: newHands,
-          phase: allHandsComplete ? 'dealer_turn' : 'player_turn',
-          activeHandIndex: allHandsComplete ? state.activeHandIndex : nextHandIndex,
-          message: currentHand.value > 21 ? 'bust' : 'yourTurn',
+          phase,
+          activeHandIndex,
+          message: 'bust',
           runningCount: newRunningCount,
           cardsRemaining: action.cardsRemaining,
           totalCards: action.totalCards,
@@ -358,17 +423,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const countValue = state.countingSystem.values[action.card.rank] || 0;
       const newRunningCount = state.runningCount + countValue;
 
-      const nextHandIndex = state.activeHandIndex + 1;
-      const allHandsComplete = nextHandIndex >= newHands.length;
-
       newHands[state.activeHandIndex] = currentHand;
+
+      const { phase, activeHandIndex, allHandsComplete } = advanceHands(
+        newHands,
+        state.activeHandIndex
+      );
 
       return {
         ...state,
         hands: newHands,
         balance: state.balance - currentHand.bet / 2,
-        phase: allHandsComplete ? 'dealer_turn' : 'player_turn',
-        activeHandIndex: allHandsComplete ? state.activeHandIndex : nextHandIndex,
+        phase,
+        activeHandIndex,
         statistics: {
           ...state.statistics,
           doubleDowns: state.statistics.doubleDowns + 1,
@@ -392,7 +459,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const newHands = [...state.hands];
 
       // Create two new hands
-      const hand1 = {
+      const hand1: PlayerHand = {
         ...originalHand,
         id: `${originalHand.id}-1`,
         cards: [originalHand.cards[0], action.newCards[0]],
@@ -402,7 +469,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         splitCount: originalHand.splitCount + 1,
       };
 
-      const hand2 = {
+      const hand2: PlayerHand = {
         ...originalHand,
         id: `${originalHand.id}-2`,
         cards: [originalHand.cards[1], action.newCards[1]],
@@ -412,6 +479,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         splitCount: originalHand.splitCount + 1,
       };
 
+      // Split aces receive exactly one card each unless the rules say otherwise
+      const splitAces = originalHand.cards[0].rank === 'A' && !state.rules.canHitSplitAces;
+      if (splitAces) {
+        hand1.status = 'stand';
+        hand2.status = 'stand';
+      }
+
       newHands.splice(state.activeHandIndex, 1, hand1, hand2);
 
       // Update card count for both new cards
@@ -419,16 +493,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const countValue2 = state.countingSystem.values[action.newCards[1].rank] || 0;
       const newRunningCount = state.runningCount + countValue1 + countValue2;
 
+      const { phase, activeHandIndex, allHandsComplete } = advanceHands(
+        newHands,
+        state.activeHandIndex
+      );
+
       return {
         ...state,
         hands: newHands,
         balance: state.balance - originalHand.bet,
+        phase,
+        activeHandIndex,
         statistics: {
           ...state.statistics,
           splitsMade: state.statistics.splitsMade + 1,
           totalWagered: state.statistics.totalWagered + originalHand.bet,
         },
-        message: 'splitPlayFirstHand',
+        message: allHandsComplete ? 'dealerTurn' : 'splitPlayFirstHand',
         runningCount: newRunningCount,
         cardsRemaining: action.cardsRemaining,
         totalCards: action.totalCards,
@@ -567,6 +648,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         };
       });
 
+      // Settle the insurance side bet. This was never paid out before: the
+      // stake was deducted when insurance was taken and simply vanished, so
+      // insurance lost 100% of its stake even when the dealer had blackjack.
+      const insurancePayout = PayoutCalculator.calculateInsurancePayout(
+        state.insuranceBet,
+        dealerBlackjack
+      );
+      totalPayout += insurancePayout;
+
       // Calculate new balance
       const newBalance = state.balance + totalPayout;
       const newHandNumber = state.statistics.handsPlayed + 1;
@@ -635,14 +725,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESET_COUNT':
       return {
         ...state,
-        runningCount: 0,
+        runningCount: getInitialRunningCount(state.countingSystem, state.rules.deckCount),
       };
 
     case 'SET_COUNTING_SYSTEM':
       return {
         ...state,
         countingSystem: action.system,
-        runningCount: 0,
+        runningCount: getInitialRunningCount(action.system, state.rules.deckCount),
       };
 
     case 'TOGGLE_STRATEGY_HINT':
@@ -676,7 +766,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         cardsRemaining: state.totalCards,
         penetrationReached: false,
-        runningCount: 0,
+        runningCount: getInitialRunningCount(state.countingSystem, state.rules.deckCount),
         message: 'shoeShuffled',
       };
 

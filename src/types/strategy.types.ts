@@ -41,10 +41,19 @@ export interface StrategyDeviation {
    * - For balanced systems (Hi-Lo, Omega II, Zen): True Count
    * - For unbalanced systems (KO): Running Count
    *
-   * Positive threshold: Apply deviation when count >= threshold
-   * Negative threshold: Apply deviation when count <= threshold
+   * The comparison direction is given by `direction` - it must NOT be inferred
+   * from the sign of the threshold. "Hit 12 vs 4 at TC <= 0" and
+   * "Stand 16 vs 10 at RC >= -4" are both real index plays whose direction
+   * does not match their sign.
    */
   threshold: number;
+
+  /**
+   * Comparison direction for `threshold`
+   * - 'gte': apply the deviation when count >= threshold
+   * - 'lte': apply the deviation when count <= threshold
+   */
+  direction: 'gte' | 'lte';
 
   /**
    * Human-readable description

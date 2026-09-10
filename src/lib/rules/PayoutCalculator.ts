@@ -2,6 +2,17 @@ import { PlayerHand, GameRules } from '../../types/game.types';
 import { HandResult } from '../../types/stats.types';
 import { HandEvaluator } from '../hand/HandEvaluator';
 
+/**
+ * Round to whole cents.
+ *
+ * Payouts are exact rather than floored, so a 6:5 payout like 55 * 2.2 would
+ * otherwise land on 121.00000000000001 and let float noise accumulate in the
+ * balance.
+ */
+function roundMoney(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
 export interface PayoutResult {
   result: HandResult;
   payout: number;
@@ -21,8 +32,9 @@ export class PayoutCalculator {
     if (playerHand.status === 'surrender') {
       return {
         result: 'surrender',
-        // Player-unfavorable rounding: round DOWN payouts to player
-        payout: Math.floor(playerHand.bet * 0.5), // Get back half the bet
+        // Exact half - rounding this down cost the player real EV on every
+        // odd-sized bet (a $25 surrender returned $12 instead of $12.50)
+        payout: playerHand.bet * 0.5,
       };
     }
 
@@ -44,8 +56,9 @@ export class PayoutCalculator {
       }
       return {
         result: 'blackjack',
-        // Player-unfavorable rounding: round DOWN payouts to player
-        payout: Math.floor(playerHand.bet * (1 + rules.blackjackPayout)), // Bet + winnings
+        // Exact 3:2 (or 6:5) - flooring this shaved $0.50 off every blackjack
+        // paid on an odd-sized bet, worth ~0.06% of the player's total action
+        payout: roundMoney(playerHand.bet * (1 + rules.blackjackPayout)), // Bet + winnings
       };
     }
 
@@ -87,11 +100,13 @@ export class PayoutCalculator {
     };
   }
 
+  /**
+   * Insurance pays 2:1 - the returned amount includes the original insurance bet.
+   *
+   * An insuranceBet of -1 means the player declined, so nothing is returned.
+   */
   static calculateInsurancePayout(insuranceBet: number, dealerBlackjack: boolean): number {
-    // Insurance pays 2:1
-    // Player-unfavorable rounding: round DOWN payouts to player
-    // insuranceBet of -1 means declined, treat as 0
     if (insuranceBet <= 0) return 0;
-    return dealerBlackjack ? Math.floor(insuranceBet * 3) : 0; // Return bet + 2x winnings
+    return dealerBlackjack ? insuranceBet * 3 : 0; // Return bet + 2x winnings
   }
 }

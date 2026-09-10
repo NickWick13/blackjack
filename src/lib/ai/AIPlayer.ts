@@ -1,6 +1,7 @@
 import { PlayerHand, StrategyAction } from '../../types/game.types';
 import { Card } from '../../types/card.types';
 import { BasicStrategy } from '../strategy/BasicStrategy';
+import { HandEvaluator } from '../hand/HandEvaluator';
 import { StrategyResolver } from '../strategy/StrategyResolver';
 import { getDealerDisplayValue, normalizeRank } from '../utils/cardHelpers';
 import { isPair as checkIsPair } from '../deck/Card';
@@ -12,6 +13,9 @@ export interface AIDecision {
   betAmount?: number;
   insuranceAmount?: number;
 }
+
+/** Bet ramp thresholds for a level-1 balanced count (Hi-Lo true count) */
+export const DEFAULT_BET_THRESHOLDS = [1, 2, 3, 4];
 
 export class AIPlayer {
   constructor(
@@ -31,20 +35,26 @@ export class AIPlayer {
     balance: number,
     effectiveCount: number,
     minBet: number,
-    maxBet: number
+    maxBet: number,
+    thresholds: number[] = DEFAULT_BET_THRESHOLDS
   ): AIDecision {
-    // Practical bet spread based on effective count
+    // Practical bet spread based on effective count.
+    // Thresholds are system-specific: a level-2 count (Zen, Omega II, CAC2) runs
+    // on roughly twice the scale of Hi-Lo, and KO ramps on a running count that
+    // is anchored to its pivot - using Hi-Lo's 1/2/3/4 everywhere would ramp to
+    // the maximum bet on shoes that carry no advantage at all.
+    const [t2, t4, t8, t12] = thresholds;
     let units: number;
-    if (effectiveCount < 1) {
-      units = 1;       // Count 0 or less: 1 unit (neutral/negative count)
-    } else if (effectiveCount < 2) {
-      units = 2;       // Count +1: 2 units
-    } else if (effectiveCount < 3) {
-      units = 4;       // Count +2: 4 units
-    } else if (effectiveCount < 4) {
-      units = 8;       // Count +3: 8 units
+    if (effectiveCount < t2) {
+      units = 1;       // Neutral or negative count: 1 unit
+    } else if (effectiveCount < t4) {
+      units = 2;
+    } else if (effectiveCount < t8) {
+      units = 4;
+    } else if (effectiveCount < t12) {
+      units = 8;
     } else {
-      units = 12;      // Count +4+: 12 units (max spread)
+      units = 12;      // Max spread
     }
 
     let betAmount = minBet * units;
@@ -140,15 +150,20 @@ export class AIPlayer {
       const isPair = checkIsPair(hand.cards);
       const pairValue = isPair ? normalizeRank(hand.cards[0].rank as any) : undefined;
 
-      // Use StrategyResolver to find applicable deviation
-      const deviation = this.strategyResolver.findDeviation(
-        hand.value,
+      // Use StrategyResolver to find the deviation that applies at this count.
+      // Soft/hard matters: a soft 16 (A,5) must never pick up the hard-16 index play.
+      const deviation = this.strategyResolver.resolveDeviation(
+        {
+          value: hand.value,
+          isSoft: HandEvaluator.isSoft(hand.cards),
+          isPair,
+          pairRank: pairValue,
+        },
         dealerUpCard,
-        isPair,
-        pairValue
+        effectiveCount
       );
 
-      if (deviation && this.strategyResolver.shouldDeviate(deviation, effectiveCount)) {
+      if (deviation) {
         // Check if deviation action is available
         const deviationActionAvailable = this.isActionAvailable(
           deviation.deviationAction,
@@ -183,7 +198,8 @@ export class AIPlayer {
       if (canSplit) {
         action = 'split';
       } else {
-        // Can't split, treat as normal hand
+        // Can't split, treat as normal hand - honour whatever the table says for
+        // that total, including doubling (previously any non-hit fell back to stand)
         const fallbackAction = this.strategy.getOptimalAction(
           hand.cards,
           dealerUpCard,
@@ -191,7 +207,15 @@ export class AIPlayer {
           false,  // Don't offer split
           canSurrender
         );
-        action = fallbackAction === 'H' ? 'hit' : 'stand';
+        if (fallbackAction === 'H') {
+          action = 'hit';
+        } else if (fallbackAction === 'D' || fallbackAction === 'DH' || fallbackAction === 'DS') {
+          action = canDouble ? 'doubleDown' : (fallbackAction === 'DS' ? 'stand' : 'hit');
+        } else if (fallbackAction === 'SU') {
+          action = canSurrender ? 'surrender' : 'hit';
+        } else {
+          action = 'stand';
+        }
       }
     } else if (optimalAction === 'SU') {
       action = 'surrender';
@@ -258,9 +282,7 @@ export class AIPlayer {
     deviationDescription: string = '',
     effectiveCount?: number
   ): string {
-    const handTypeKey = hand.cards.some(c => c.rank === 'A') && hand.value <= 21 && hand.cards.length === 2
-      ? 'soft'
-      : 'hard';
+    const handTypeKey = HandEvaluator.isSoft(hand.cards) ? 'soft' : 'hard';
     const handType = this.t(`ai:reasoning.action.${handTypeKey}`);
     const handValue = hand.value;
     const dealerValue = getDealerDisplayValue(dealerUpCard);

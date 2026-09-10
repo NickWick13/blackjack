@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { Button } from '../common/Button';
+import { formatMoney } from '../../lib/utils/formatMoney';
 
 export function InsuranceControls() {
   const { t } = useTranslation('game');
@@ -24,8 +25,8 @@ export function InsuranceControls() {
 
   if (!shouldShowInsurance) return null;
 
-  // Player-unfavorable rounding: round UP costs to player
-  const insuranceCost = Math.ceil(state.currentBet / 2);
+  // Insurance costs exactly half the original bet
+  const insuranceCost = state.currentBet / 2;
   const canAffordInsurance = state.balance >= insuranceCost;
 
   const handleTakeInsurance = () => {
@@ -85,13 +86,13 @@ export function InsuranceControls() {
           }}
         >
           <p style={{ marginBottom: '8px' }}>
-            {t('insuranceCost')}: <strong style={{ color: '#fbbf24' }}>${insuranceCost}</strong>
+            {t('insuranceCost')}: <strong style={{ color: '#fbbf24' }}>${formatMoney(insuranceCost)}</strong>
           </p>
           <p style={{ marginBottom: '8px' }}>
             {t('insurancePayout')}
           </p>
           <p style={{ fontSize: '12px', color: '#94a3b8' }}>
-            {t('currentBalance')}: ${state.balance}
+            {t('currentBalance')}: ${formatMoney(state.balance)}
           </p>
         </div>
 
@@ -109,7 +110,7 @@ export function InsuranceControls() {
             onClick={handleTakeInsurance}
             disabled={!canAffordInsurance}
           >
-            ✓ {t('takeInsurance')} (${insuranceCost})
+            ✓ {t('takeInsurance')} (${formatMoney(insuranceCost)})
           </Button>
         </div>
 

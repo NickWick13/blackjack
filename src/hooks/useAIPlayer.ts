@@ -6,6 +6,8 @@ import { AIPlayer, AIDecision } from '../lib/ai/AIPlayer';
 import { StrategyResolver } from '../lib/strategy/StrategyResolver';
 import { useInterval } from './useInterval';
 import { getEffectiveCount, getActiveStrategySet } from '../context/gameSelectors';
+import { isPair } from '../lib/deck/Card';
+import { DEFAULT_MIN_BET, DEFAULT_MAX_BET } from '../constants/gameDefaults';
 
 // AI phase state machine types
 type AIPhase =
@@ -306,7 +308,13 @@ export function useAIPlayer() {
   }, [logAIState, state.phase, transitionToPhase]);
 
   const handlePlacingBetPhase = useCallback(() => {
-    const decision = aiPlayer.calculateBet(state.balance, effectiveCount, 25, 5000);
+    const decision = aiPlayer.calculateBet(
+      state.balance,
+      effectiveCount,
+      DEFAULT_MIN_BET,
+      DEFAULT_MAX_BET,
+      state.countingSystem.betThresholds
+    );
 
     setAIState(prev => ({ ...prev, currentDecision: decision }));
     dispatch({ type: 'PLACE_BET', amount: decision.betAmount! });
@@ -314,7 +322,7 @@ export function useAIPlayer() {
 
     logAIState('Placed bet', { amount: decision.betAmount });
     transitionToPhase('dealing_cards');
-  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state.balance, transitionToPhase, updateStatistics]);
+  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state.balance, state.countingSystem.betThresholds, transitionToPhase, updateStatistics]);
 
   const handleDealingCardsPhase = useCallback(() => {
     if (state.currentBet === 0) {
@@ -354,11 +362,30 @@ export function useAIPlayer() {
     // Otherwise keep waiting
   }, [logAIState, state.dealerHand, state.insuranceBet, state.phase, state.rules.insuranceAllowed, transitionToPhase]);
 
-  const handleInsuranceDecisionPhase = useCallback(() => {
-    // Calculate insurance parameters
+  /**
+   * True when the dealer is showing an Ace and the insurance decision is still open.
+   */
+  const isInsurancePending = useCallback(() => {
+    return (
+      state.dealerHand[0]?.rank === 'A' &&
+      state.rules.insuranceAllowed &&
+      state.insuranceBet === 0 &&
+      state.hands.length === 1 &&
+      state.hands[0]?.cards.length === 2
+    );
+  }, [state.dealerHand, state.hands, state.insuranceBet, state.rules.insuranceAllowed]);
+
+  /**
+   * Take or decline insurance using the system-specific insurance index.
+   *
+   * This used to live only in the `waiting_deal_complete` phase, which the AI
+   * never actually entered (the game phase changes to player_turn first, and the
+   * phase-transition detector jumps straight to deciding_action), so the AI never
+   * took insurance at all - the single most valuable index play in the set.
+   */
+  const decideInsurance = useCallback(() => {
     const maxInsurance = state.currentBet / 2; // Insurance is half of original bet
 
-    // Get AI decision using system-specific insurance index
     const decision = aiPlayer.decideInsurance(
       effectiveCount,
       state.countingSystem.insuranceIndex,
@@ -375,16 +402,19 @@ export function useAIPlayer() {
       balance: state.balance,
     });
 
-    // Execute decision
     if (decision.action === 'take_insurance') {
       dispatch({ type: 'TAKE_INSURANCE' });
     } else {
       dispatch({ type: 'DECLINE_INSURANCE' });
     }
+  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state.balance, state.countingSystem.insuranceIndex, state.currentBet]);
+
+  const handleInsuranceDecisionPhase = useCallback(() => {
+    decideInsurance();
 
     // Continue to next phase (player turn will start)
     transitionToPhase('deciding_action');
-  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state.balance, state.countingSystem.insuranceIndex, state.currentBet, transitionToPhase]);
+  }, [decideInsurance, transitionToPhase]);
 
   const handleDecidingActionPhase = useCallback(() => {
     // DEFENSIVE VALIDATION
@@ -419,21 +449,39 @@ export function useAIPlayer() {
       return;
     }
 
-    // Check available actions
+    // Insurance is offered before any other action on the hand
+    if (isInsurancePending()) {
+      decideInsurance();
+      return;
+    }
+
+    // Check available actions - these must match the table rules, otherwise the
+    // AI plays a game that is not the one the rules panel describes
+    const doubleAllowedForTotal =
+      state.rules.doubleOn === 'any' ||
+      (state.rules.doubleOn === '9-11' && currentHand.value >= 9 && currentHand.value <= 11) ||
+      (state.rules.doubleOn === '10-11' && currentHand.value >= 10 && currentHand.value <= 11);
+
     const canDouble =
       currentHand.cards.length === 2 &&
-      state.balance >= currentHand.bet;
+      state.balance >= currentHand.bet &&
+      (!currentHand.split || state.rules.doubleAfterSplit) &&
+      doubleAllowedForTotal;
 
     const canSplit =
       currentHand.cards.length === 2 &&
-      currentHand.cards[0].rank === currentHand.cards[1].rank &&
-      state.hands.length < (state.rules.maxSplits + 1) &&
+      isPair(currentHand.cards) &&  // any two ten-value cards count as a pair
+      currentHand.splitCount < state.rules.maxSplits &&
+      !(currentHand.cards[0].rank === 'A' &&
+        !state.rules.canResplitAces &&
+        currentHand.splitCount > 0) &&
       state.balance >= currentHand.bet;
 
+    // Surrender is a first-decision-only play and is not offered after a split
     const canSurrender =
       state.rules.lateSurrender &&
       currentHand.cards.length === 2 &&
-      state.activeHandIndex === 0;  // Only first hand
+      state.hands.length === 1;
 
     // Use effective count for strategy deviations
     const decision = aiPlayer.decideAction(
@@ -469,7 +517,7 @@ export function useAIPlayer() {
 
     updateStatistics('decision');
     // Stay in same phase - will check again next iteration
-  }, [aiPlayer, effectiveCount, gameLogic, logAIState, setAIState, state, updateStatistics]);
+  }, [aiPlayer, decideInsurance, effectiveCount, gameLogic, isInsurancePending, logAIState, setAIState, state, updateStatistics]);
 
   const handleWaitingDealerPhase = useCallback(() => {
     if (state.phase === 'resolution') {
@@ -598,7 +646,7 @@ export function useAIPlayer() {
     }
 
     // BALANCE CHECK (with immediate stop)
-    if (state.balance < 25) {
+    if (state.balance < DEFAULT_MIN_BET) {
       stopAIImmediate('Insufficient balance');
       return;
     }
@@ -674,7 +722,7 @@ export function useAIPlayer() {
 
   // Control functions
   const startAI = useCallback(() => {
-    if (state.balance < 25) {
+    if (state.balance < DEFAULT_MIN_BET) {
       dispatch({ type: 'SET_MESSAGE', message: t('ai:status.insufficientBalance') });
       return;
     }

@@ -26,6 +26,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'decline',
       deviationAction: 'take_insurance',
       threshold: 3,
+      direction: 'gte',
       description: 'Take insurance at TC >= +3',
     },
 
@@ -38,6 +39,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 0,
+      direction: 'gte',
       description: 'Stand 16 vs 10 at TC >= 0',
     },
     {
@@ -46,6 +48,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 4,
+      direction: 'gte',
       description: 'Stand 15 vs 10 at TC >= +4',
     },
     {
@@ -54,6 +57,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 3,
+      direction: 'gte',
       description: 'Stand 15 vs 9 at TC >= +3',
     },
     {
@@ -62,6 +66,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 5,
+      direction: 'gte',
       description: 'Stand 16 vs 9 at TC >= +5',
     },
 
@@ -74,6 +79,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 5,
+      direction: 'gte',
       description: 'Double 10 vs 10 at TC >= +5',
     },
     {
@@ -82,6 +88,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 5,
+      direction: 'gte',
       description: 'Double 10 vs A at TC >= +5',
     },
     {
@@ -90,6 +97,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 1,
+      direction: 'gte',
       description: 'Double 11 vs A at TC >= +1',
     },
     {
@@ -98,6 +106,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 2,
+      direction: 'gte',
       description: 'Double 9 vs 2 at TC >= +2',
     },
     {
@@ -106,6 +115,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 4,
+      direction: 'gte',
       description: 'Double 9 vs 7 at TC >= +4',
     },
 
@@ -118,6 +128,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 3,
+      direction: 'gte',
       description: 'Double 8 vs 5 at TC >= +3',
     },
     {
@@ -126,6 +137,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'DH',
       threshold: 3,
+      direction: 'gte',
       description: 'Double 8 vs 6 at TC >= +3',
     },
 
@@ -138,6 +150,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'DH',
       threshold: 2,
+      direction: 'gte',
       description: 'Double soft 19 (A-8) vs 5 at TC >= +2',
     },
     {
@@ -146,6 +159,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'DH',
       threshold: 1,
+      direction: 'gte',
       description: 'Double soft 19 (A-8) vs 6 at TC >= +1',
     },
 
@@ -158,6 +172,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 4,
+      direction: 'gte',
       description: 'Stand 12 vs 2 at TC >= +4',
     },
     {
@@ -166,6 +181,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'H',
       deviationAction: 'S',
       threshold: 2,
+      direction: 'gte',
       description: 'Stand 12 vs 3 at TC >= +2',
     },
     {
@@ -174,6 +190,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: 0,
+      direction: 'lte',
       description: 'Hit 12 vs 4 at TC <= 0',
     },
     {
@@ -182,6 +199,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -2,
+      direction: 'lte',
       description: 'Hit 12 vs 5 at TC <= -2',
     },
     {
@@ -190,6 +208,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -2,
+      direction: 'lte',
       description: 'Hit 12 vs 6 at TC <= -2',
     },
 
@@ -202,6 +221,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -1,
+      direction: 'lte',
       description: 'Hit 13 vs 2 at TC <= -1',
     },
     {
@@ -210,6 +230,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'H',
       threshold: -2,
+      direction: 'lte',
       description: 'Hit 13 vs 3 at TC <= -2',
     },
 
@@ -222,6 +243,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'SP',
       threshold: 6,
+      direction: 'gte',
       description: 'Split 10-10 vs 5 at TC >= +6',
     },
     {
@@ -230,6 +252,7 @@ export const CATCH_22: StrategySet = {
       basicAction: 'S',
       deviationAction: 'SP',
       threshold: 5,
+      direction: 'gte',
       description: 'Split 10-10 vs 6 at TC >= +5',
     },
   ],

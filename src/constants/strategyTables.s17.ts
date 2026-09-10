@@ -6,6 +6,9 @@ import { StrategyAction } from '../types/game.types';
  */
 
 export const HARD_HAND_STRATEGY_S17_DAS: Record<string, StrategyAction> = {
+  // Hard 4 (2,2 that cannot be split): always hit
+  '4_vs_2': 'H', '4_vs_3': 'H', '4_vs_4': 'H', '4_vs_5': 'H', '4_vs_6': 'H', '4_vs_7': 'H', '4_vs_8': 'H', '4_vs_9': 'H', '4_vs_10': 'H', '4_vs_A': 'H',
+
   // Hard totals 5-8: Always hit
   '5_vs_2': 'H', '5_vs_3': 'H', '5_vs_4': 'H', '5_vs_5': 'H', '5_vs_6': 'H', '5_vs_7': 'H', '5_vs_8': 'H', '5_vs_9': 'H', '5_vs_10': 'H', '5_vs_A': 'H',
   '6_vs_2': 'H', '6_vs_3': 'H', '6_vs_4': 'H', '6_vs_5': 'H', '6_vs_6': 'H', '6_vs_7': 'H', '6_vs_8': 'H', '6_vs_9': 'H', '6_vs_10': 'H', '6_vs_A': 'H',
@@ -39,6 +42,9 @@ export const HARD_HAND_STRATEGY_S17_DAS: Record<string, StrategyAction> = {
 };
 
 export const SOFT_HAND_STRATEGY_S17_DAS: Record<string, StrategyAction> = {
+  // Soft 12 (A,A that cannot be split): always hit, never stand
+  'A1_vs_2': 'H', 'A1_vs_3': 'H', 'A1_vs_4': 'H', 'A1_vs_5': 'H', 'A1_vs_6': 'H', 'A1_vs_7': 'H', 'A1_vs_8': 'H', 'A1_vs_9': 'H', 'A1_vs_10': 'H', 'A1_vs_A': 'H',
+
   // Soft 13-14 (A,2 or A,3): Double on 5-6, else hit
   'A2_vs_2': 'H', 'A2_vs_3': 'H', 'A2_vs_4': 'H', 'A2_vs_5': 'DH', 'A2_vs_6': 'DH', 'A2_vs_7': 'H', 'A2_vs_8': 'H', 'A2_vs_9': 'H', 'A2_vs_10': 'H', 'A2_vs_A': 'H',
   'A3_vs_2': 'H', 'A3_vs_3': 'H', 'A3_vs_4': 'H', 'A3_vs_5': 'DH', 'A3_vs_6': 'DH', 'A3_vs_7': 'H', 'A3_vs_8': 'H', 'A3_vs_9': 'H', 'A3_vs_10': 'H', 'A3_vs_A': 'H',

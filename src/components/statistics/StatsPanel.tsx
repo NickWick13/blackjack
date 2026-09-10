@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { calculateRTP, getRTPCategory, compareRTPToExpected } from '../../lib/stats/rtpCalculator';
 import { HouseEdgeCalculator } from '../../lib/strategy/HouseEdgeCalculator';
+import { formatMoney } from '../../lib/utils/formatMoney';
 
 export function StatsPanel() {
   const { t } = useTranslation(['stats', 'common']);
@@ -131,18 +132,18 @@ export function StatsPanel() {
 
         <div>
           <div style={{ color: '#94a3b8' }}>{t('stats:totalWagered')}:</div>
-          <div style={{ color: 'white', fontWeight: 'bold' }}>${stats.totalWagered}</div>
+          <div style={{ color: 'white', fontWeight: 'bold' }}>${formatMoney(stats.totalWagered)}</div>
         </div>
 
         <div>
           <div style={{ color: '#94a3b8' }}>{t('stats:totalWon')}:</div>
-          <div style={{ color: 'white', fontWeight: 'bold' }}>${stats.totalWon}</div>
+          <div style={{ color: 'white', fontWeight: 'bold' }}>${formatMoney(stats.totalWon)}</div>
         </div>
 
         <div>
           <div style={{ color: '#94a3b8' }}>{t('stats:netProfit')}:</div>
           <div style={{ color: stats.netProfit >= 0 ? '#22c55e' : '#ef4444', fontWeight: 'bold' }}>
-            ${stats.netProfit > 0 ? '+' : ''}{stats.netProfit}
+            ${stats.netProfit > 0 ? '+' : ''}{formatMoney(stats.netProfit)}
           </div>
         </div>
 

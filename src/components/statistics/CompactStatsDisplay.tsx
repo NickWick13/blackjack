@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { calculateRTP, getRTPCategory, compareRTPToExpected } from '../../lib/stats/rtpCalculator';
 import { HouseEdgeCalculator } from '../../lib/strategy/HouseEdgeCalculator';
+import { formatMoney } from '../../lib/utils/formatMoney';
 
 export function CompactStatsDisplay() {
   const { t } = useTranslation('stats');
@@ -113,7 +114,7 @@ export function CompactStatsDisplay() {
             fontWeight: 'bold',
             fontSize: '14px',
           }}>
-            ${stats.netProfit > 0 ? '+' : ''}{stats.netProfit}
+            ${stats.netProfit > 0 ? '+' : ''}{formatMoney(stats.netProfit)}
           </span>
         </div>
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PlayerHand as PlayerHandType } from '../../types/game.types';
 import { Card } from './Card';
 import { HandEvaluator } from '../../lib/hand/HandEvaluator';
+import { formatMoney } from '../../lib/utils/formatMoney';
 
 interface PlayerHandProps {
   hand: PlayerHandType;
@@ -22,10 +23,10 @@ export const PlayerHand = memo(function PlayerHand({ hand, isActive }: PlayerHan
     if (hand.result) {
       if (hand.result === 'blackjack') return t('blackjack');
       if (hand.result === 'bust') return t('bust');
-      if (hand.result === 'win') return t('win', { amount: hand.payout });
+      if (hand.result === 'win') return t('win', { amount: formatMoney(hand.payout ?? 0) });
       if (hand.result === 'lose') return t('lose');
       if (hand.result === 'push') return t('push');
-      if (hand.result === 'surrender') return t('surrender', { amount: hand.payout });
+      if (hand.result === 'surrender') return t('surrender', { amount: formatMoney(hand.payout ?? 0) });
     }
     return '';
   };
@@ -50,7 +51,7 @@ export const PlayerHand = memo(function PlayerHand({ hand, isActive }: PlayerHan
             return desc.value !== undefined ? t(desc.key, { value: desc.value }) : t(desc.key);
           })()}
         </span>
-        <span style={{ color: '#94a3b8' }}>{t('bet')}: ${hand.bet}</span>
+        <span style={{ color: '#94a3b8' }}>{t('bet')}: ${formatMoney(hand.bet)}</span>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '8px' }}>

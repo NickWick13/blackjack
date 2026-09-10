@@ -44,6 +44,8 @@ export const HI_LO: CountingSystem = {
   playingEfficiency: 0.51,
   strategySetId: 'illustrious18',
   insuranceIndex: 3, // Take insurance at TC >= +3
+  tagSumPerDeck: 0,
+  betThresholds: [1, 2, 3, 4], // Hi-Lo true count
 };
 
 /**
@@ -84,6 +86,8 @@ export const KO: CountingSystem = {
   playingEfficiency: 0.55,
   strategySetId: 'ko_preferred',
   insuranceIndex: 3, // Take insurance at RC >= +3
+  tagSumPerDeck: 4, // Unbalanced: IRC = -4 x (decks - 1), pivot at RC 0
+  betThresholds: [-4, -2, 0, 2], // Running count, anchored to the KO pivot
 };
 
 /**
@@ -114,7 +118,7 @@ export const OMEGA_II: CountingSystem = {
     '6': 2,
     '7': 1,
     '8': 0,
-    '9': 0, // Neutral, not -1
+    '9': -1, // Required for the system to balance (sums to 0 over a full deck)
     '10': -2,
     'J': -2,
     'Q': -2,
@@ -126,6 +130,8 @@ export const OMEGA_II: CountingSystem = {
   playingEfficiency: 0.67,
   strategySetId: 'omega_matrix',
   insuranceIndex: 6, // Take insurance at TC >= +6 (approximately 2x Hi-Lo)
+  tagSumPerDeck: 0,
+  betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
 /**
@@ -169,6 +175,8 @@ export const ZEN_COUNT: CountingSystem = {
   playingEfficiency: 0.63,
   strategySetId: 'zen_indices',
   insuranceIndex: 3, // Take insurance at TC >= +3
+  tagSumPerDeck: 0,
+  betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
 /**
@@ -212,6 +220,8 @@ export const CAC2: CountingSystem = {
   playingEfficiency: 0.60, // Estimated, between Hi-Lo and Omega II
   strategySetId: 'catch22',
   insuranceIndex: 3, // Take insurance at TC >= +3
+  tagSumPerDeck: 0,
+  betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
 /**
@@ -245,4 +255,21 @@ export function getCountingSystemById(id: string): CountingSystem | undefined {
  */
 export function isValidCountingSystemId(id: string): boolean {
   return ALL_COUNTING_SYSTEMS.some((system) => system.id === id);
+}
+
+/**
+ * Initial Running Count for a system at a given deck count.
+ *
+ * Balanced systems start at 0. Unbalanced systems (KO) must start at
+ * -tagSum x (decks - 1) so that the running count still means the same thing
+ * regardless of how many decks are in the shoe - starting KO at 0 shifts every
+ * index and every bet threshold by 20 in a six-deck game.
+ *
+ * @param system - The active counting system
+ * @param deckCount - Number of decks in the shoe
+ * @returns The running count a freshly shuffled shoe starts from
+ */
+export function getInitialRunningCount(system: CountingSystem, deckCount: number): number {
+  if (!system.tagSumPerDeck) return 0;
+  return system.tagSumPerDeck * (1 - deckCount);
 }

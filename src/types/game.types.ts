@@ -103,6 +103,23 @@ export interface CountingSystem {
    * - Zen Count: TC +3
    */
   insuranceIndex: number;
+
+  /**
+   * Sum of all tags in a single deck.
+   *
+   * 0 for a balanced system. Unbalanced systems (KO: +4 per deck) use this to
+   * derive their Initial Running Count: IRC = -tagSum * (decks - 1), which puts
+   * the system's pivot at a running count of 0 regardless of deck count.
+   */
+  tagSumPerDeck: number;
+
+  /**
+   * Bet ramp thresholds: the effective count at which the AI moves to
+   * 2 / 4 / 8 / 12 units. These are system-specific - a level-2 count runs on
+   * roughly twice the scale of Hi-Lo, and KO ramps on a pivot-anchored running
+   * count, so Hi-Lo's 1/2/3/4 cannot be reused across systems.
+   */
+  betThresholds: number[];
 }
 
 /**

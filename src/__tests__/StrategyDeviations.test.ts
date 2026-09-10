@@ -1,0 +1,110 @@
+/**
+ * Strategy deviation (index play) resolution
+ *
+ * Two bugs lived here:
+ * 1. The comparison direction was inferred from the sign of the threshold, so
+ *    "hit 12 vs 4 at TC <= 0" fired at TC >= 0 - the exact opposite - and KO's
+ *    "stand 16 vs 10 at RC >= -4" was inverted too.
+ * 2. Lookup was by hand total only, so a soft 16 (A,5) picked up the hard-16
+ *    index play and got surrendered whenever the count was non-negative.
+ */
+
+import { AIPlayer } from '../lib/ai/AIPlayer';
+import { BasicStrategy } from '../lib/strategy/BasicStrategy';
+import { StrategyResolver } from '../lib/strategy/StrategyResolver';
+import { Card } from '../types/card.types';
+import { GameRules, PlayerHand } from '../types/game.types';
+import { HandEvaluator } from '../lib/hand/HandEvaluator';
+import { ILLUSTRIOUS_18 } from '../constants/strategies/illustrious18';
+import { KO_PREFERRED } from '../constants/strategies/koPreferred';
+import { SYSTEM_STRATEGY_MAP } from '../constants/systemStrategyPairs';
+
+const card = (rank: Card['rank'], suit: Card['suit'] = 'spades'): Card => ({ rank, suit });
+
+const hand = (cards: Card[]): PlayerHand => ({
+  id: 'h', cards, value: HandEvaluator.calculateValue(cards), bet: 100,
+  status: 'active', doubled: false, split: false, splitCount: 0,
+});
+
+const rules: GameRules = {
+  deckCount: 6, penetration: 0.75, dealerHitsSoft17: true, blackjackPayout: 1.5,
+  doubleAfterSplit: true, lateSurrender: true, maxSplits: 3, canResplitAces: false,
+  canHitSplitAces: false, insuranceAllowed: true, doubleOn: 'any',
+};
+
+const makeAI = (set = ILLUSTRIOUS_18) =>
+  new AIPlayer(new BasicStrategy(rules), new StrategyResolver(set), ((k: string) => k) as any);
+
+describe('Strategy deviations', () => {
+  describe('every deviation declares its comparison direction', () => {
+    it.each(Object.entries(SYSTEM_STRATEGY_MAP))('%s', (_id, set) => {
+      for (const d of set.deviations) {
+        expect(['gte', 'lte']).toContain(d.direction);
+        // The description is the source of truth for the intended direction
+        expect(d.direction).toBe(d.description.includes('<=') ? 'lte' : 'gte');
+      }
+    });
+  });
+
+  describe('threshold direction is independent of sign', () => {
+    it('hits 12 vs 4 only at TC <= 0 (threshold 0 is a "lte" rule)', () => {
+      const ai = makeAI();
+      const h = hand([card('9'), card('3')]); // hard 12
+
+      expect(ai.decideAction(h, card('4'), false, false, false, -1).action).toBe('hit');
+      expect(ai.decideAction(h, card('4'), false, false, false, 0).action).toBe('hit');
+      // Positive count: basic strategy stands on 12 vs 4
+      expect(ai.decideAction(h, card('4'), false, false, false, 1).action).toBe('stand');
+      expect(ai.decideAction(h, card('4'), false, false, false, 4).action).toBe('stand');
+    });
+
+    it('applies KO "stand 16 vs 10 at RC >= -4" upward, not downward', () => {
+      const ai = makeAI(KO_PREFERRED);
+      const h = hand([card('10'), card('6')]);
+
+      // No surrender available, so the deviation decides between hit and stand
+      expect(ai.decideAction(h, card('10'), false, false, false, -4).action).toBe('stand');
+      expect(ai.decideAction(h, card('10'), false, false, false, 5).action).toBe('stand');
+      expect(ai.decideAction(h, card('10'), false, false, false, -10).action).toBe('hit');
+    });
+  });
+
+  describe('hard index plays never apply to soft hands', () => {
+    it('does not surrender soft 16 (A,5) vs 10', () => {
+      const ai = makeAI();
+      const soft16 = hand([card('A'), card('5')]);
+      const hard16 = hand([card('10'), card('6')]);
+
+      // The hard 16 vs 10 index play is available at TC >= 0...
+      expect(ai.decideAction(hard16, card('10'), false, false, true, 2).action).toBe('surrender');
+      // ...but a soft 16 must simply hit
+      expect(ai.decideAction(soft16, card('10'), false, false, true, 2).action).toBe('hit');
+    });
+
+    it('does not stand soft 13 (A,2) vs 2 on the hard-13 index', () => {
+      const ai = makeAI();
+      const soft13 = hand([card('A'), card('2')]);
+      expect(ai.decideAction(soft13, card('2'), false, false, false, -3).action).toBe('hit');
+    });
+
+    it('still applies soft index plays keyed by composition', () => {
+      const ai = makeAI(SYSTEM_STRATEGY_MAP['cac2']); // has "A8 vs 6" double
+      const soft19 = hand([card('A'), card('8')]);
+
+      expect(ai.decideAction(soft19, card('6'), true, false, false, 0).action).toBe('stand');
+      expect(ai.decideAction(soft19, card('6'), true, false, false, 2).action).toBe('doubleDown');
+    });
+  });
+
+  describe('multiple index plays for the same hand', () => {
+    it('picks the play designed for the more extreme count', () => {
+      // Zen has both "surrender 15 vs 10 at TC >= 0" and "stand 15 vs 10 at TC >= +4"
+      const resolver = new StrategyResolver(SYSTEM_STRATEGY_MAP['zen']);
+      const info = { value: 15, isSoft: false, isPair: false };
+
+      expect(resolver.resolveDeviation(info, card('10'), 1)?.deviationAction).toBe('SU');
+      expect(resolver.resolveDeviation(info, card('10'), 5)?.deviationAction).toBe('S');
+      expect(resolver.resolveDeviation(info, card('10'), -1)).toBeUndefined();
+    });
+  });
+});
