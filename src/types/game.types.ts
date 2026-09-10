@@ -148,6 +148,13 @@ export interface CountingSystem {
   tagSumPerDeck: number;
 
   /**
+   * Published Initial Running Count per deck count, when the system specifies
+   * its own table rather than following `-tagSumPerDeck x (decks - 1)`.
+   * REKO does this: its IRC is -1 / -5 / -20 / -27 for 1 / 2 / 6 / 8 decks.
+   */
+  initialRunningCounts?: Record<number, number>;
+
+  /**
    * Measured advantage as a straight line in this system's own count:
    * `advantage = intercept + slope x count`.
    *

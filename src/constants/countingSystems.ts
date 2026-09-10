@@ -363,6 +363,143 @@ export const USTON_APC: CountingSystem = {
 };
 
 /**
+ * FELT - "Fairly Easy Level Two"
+ *
+ * Level: 2
+ * Type: Balanced
+ * Source: Norm Wattenberger, "Modern Blackjack" (qfit.com)
+ *
+ * Card values:
+ * - +2: 3, 4, 5, 6
+ * - +1: 2, 7
+ * -  0: 8, 9
+ * - -2: 10, J, Q, K, A
+ *
+ * Derived from the Revere Point Count with simplified indices. Unlike the
+ * Hi-Opt / Omega / Uston family it gives the Ace the same weight as a ten, so
+ * it needs no Ace side count - which is why its betting correlation (0.98) is
+ * the highest here while its playing efficiency (0.55) is modest.
+ */
+export const FELT: CountingSystem = {
+  id: 'felt',
+  name: 'FELT',
+  values: {
+    '2': 1,
+    '3': 2,
+    '4': 2,
+    '5': 2,
+    '6': 2,
+    '7': 1,
+    '8': 0,
+    '9': 0,
+    '10': -2,
+    'J': -2,
+    'Q': -2,
+    'K': -2,
+    'A': -2, // Ace weighted like a ten - no side count needed
+  },
+  isBalanced: true,
+  bettingCorrelation: 0.98,
+  playingEfficiency: 0.55,
+  strategySetId: 'felt_indices',
+  insuranceIndex: 6,
+  tagSumPerDeck: 0,
+  edgeModel: { intercept: -0.006552, slope: 0.002910 },
+  betThresholds: [2, 4, 6, 8],
+};
+
+/**
+ * REKO - "Ridiculously Easy KO"
+ *
+ * Level: 1
+ * Type: Unbalanced
+ * Source: QFIT, "A Simple Card Counting Strategy"
+ *         (https://www.qfit.com/simplecardcountingstrategy.htm)
+ *
+ * Card values are KO's (2-7 = +1, 8-9 = 0, 10-A = -1). What makes it REKO is
+ * the pair of simplifications: a published Initial Running Count per deck
+ * count, and every index play sitting at the same number, +2.
+ */
+export const REKO: CountingSystem = {
+  id: 'reko',
+  name: 'REKO',
+  values: {
+    '2': 1,
+    '3': 1,
+    '4': 1,
+    '5': 1,
+    '6': 1,
+    '7': 1,
+    '8': 0,
+    '9': 0,
+    '10': -1,
+    'J': -1,
+    'Q': -1,
+    'K': -1,
+    'A': -1,
+  },
+  isBalanced: false,
+  bettingCorrelation: 0.98,
+  playingEfficiency: 0.55,
+  strategySetId: 'reko_indices',
+  insuranceIndex: 2, // every REKO index play is +2
+  tagSumPerDeck: 4,
+  // Published table rather than the KO formula
+  initialRunningCounts: { 1: -1, 2: -5, 6: -20, 8: -27 },
+  edgeModel: { intercept: 0.006535, slope: 0.002841 },
+  betThresholds: [-4, -2, 0, 2],
+};
+
+/**
+ * RAPC - Revere Advanced Point Count
+ *
+ * Level: 4
+ * Type: Balanced
+ * Source: QFIT card counting strategies
+ *         (https://www.qfit.com/cardcounting/Revere-RAPC/)
+ *
+ * Card values:
+ * - +4: 5
+ * - +3: 3, 4, 6
+ * - +2: 2, 7
+ * -  0: 8
+ * - -1: 9
+ * - -3: 10, J, Q, K
+ * - -4: A
+ *
+ * The only system here with a betting correlation of 1.00 - its tags track the
+ * true effect of removing each rank almost exactly. The price is four levels
+ * and a value on nearly every rank, which makes it the hardest count to run.
+ */
+export const RAPC: CountingSystem = {
+  id: 'rapc',
+  name: 'RAPC',
+  values: {
+    '2': 2,
+    '3': 3,
+    '4': 3,
+    '5': 4,
+    '6': 3,
+    '7': 2,
+    '8': 0,
+    '9': -1,
+    '10': -3,
+    'J': -3,
+    'Q': -3,
+    'K': -3,
+    'A': -4,
+  },
+  isBalanced: true,
+  bettingCorrelation: 1.0,
+  playingEfficiency: 0.53,
+  strategySetId: 'rapc_indices',
+  insuranceIndex: 12,
+  tagSumPerDeck: 0,
+  edgeModel: { intercept: 0.002032, slope: 0.001670 },
+  betThresholds: [4, 8, 12, 16],
+};
+
+/**
  * All available counting systems
  *
  * Use this array for UI display (counting system selector).
@@ -376,6 +513,9 @@ export const ALL_COUNTING_SYSTEMS: CountingSystem[] = [
   HI_OPT_I,
   HI_OPT_II,
   USTON_APC,
+  FELT,
+  REKO,
+  RAPC,
 ];
 
 /**
@@ -411,6 +551,21 @@ export function isValidCountingSystemId(id: string): boolean {
  * @returns The running count a freshly shuffled shoe starts from
  */
 export function getInitialRunningCount(system: CountingSystem, deckCount: number): number {
+  const published = system.initialRunningCounts;
+  if (published) {
+    if (published[deckCount] !== undefined) return published[deckCount];
+
+    // Interpolate between the published deck counts for the sizes it omits
+    const points = Object.keys(published).map(Number).sort((a, b) => a - b);
+    const below = [...points].reverse().find(d => d < deckCount);
+    const above = points.find(d => d > deckCount);
+    if (below === undefined) return published[points[0]];
+    if (above === undefined) return published[points[points.length - 1]];
+    const span = above - below;
+    const ratio = (deckCount - below) / span;
+    return Math.round(published[below] + (published[above] - published[below]) * ratio);
+  }
+
   if (!system.tagSumPerDeck) return 0;
   return system.tagSumPerDeck * (1 - deckCount);
 }

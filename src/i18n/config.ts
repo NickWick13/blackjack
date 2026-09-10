@@ -101,6 +101,36 @@ const resources = {
   },
 };
 
+/** The locales that ship with the app */
+export const SUPPORTED_LANGUAGES = ['en', 'zh-TW', 'ko', 'fil'] as const;
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+/**
+ * Map whatever the browser reports onto one of the bundled locales.
+ *
+ * Browsers report all sorts of tags - `en-GB`, `zh-Hant-TW`, `zh-HK`, `tl-PH` -
+ * and i18next's own fallback chain only strips subtags (`zh-Hant-TW` -> `zh`),
+ * which does not match `zh-TW`. Matching on the primary subtag instead means a
+ * Hong Kong or Macau browser gets Chinese rather than English.
+ *
+ * Anything that is not one of the four languages falls through to English.
+ *
+ * @param detected - Raw language tag from the browser or from storage
+ * @returns One of SUPPORTED_LANGUAGES
+ */
+export function normalizeLanguage(detected: string | undefined | null): SupportedLanguage {
+  const tag = (detected ?? '').toLowerCase();
+
+  // Traditional Chinese is the only Chinese bundled, so every zh-* maps to it
+  if (tag.startsWith('zh')) return 'zh-TW';
+  if (tag.startsWith('ko')) return 'ko';
+  // Filipino is `fil`; Tagalog `tl` is the same language to a reader here
+  if (tag.startsWith('fil') || tag.startsWith('tl')) return 'fil';
+  if (tag.startsWith('en')) return 'en';
+
+  return 'en';
+}
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -108,11 +138,13 @@ i18n
     resources,
     fallbackLng: 'en',
     defaultNS: 'common',
-    lng: 'en', // Default language: English
+    // No `lng` here on purpose: setting it pins the language and stops the
+    // detector from ever looking at the browser.
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
       lookupLocalStorage: 'blackjack-language',
+      convertDetectedLanguage: normalizeLanguage,
     },
     interpolation: {
       escapeValue: false, // React already escapes

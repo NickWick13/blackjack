@@ -66,6 +66,29 @@ describe('Counting systems', () => {
       expect(gameReducer(state, { type: 'SHUFFLE_SHOE' }).runningCount).toBe(-20);
     });
 
+    it('uses a published table when the system has one', () => {
+      // REKO publishes its IRC rather than deriving it: -1 / -5 / -20 / -27
+      const reko = ALL_COUNTING_SYSTEMS.find(s => s.id === 'reko')!;
+      expect(getInitialRunningCount(reko, 1)).toBe(-1);
+      expect(getInitialRunningCount(reko, 2)).toBe(-5);
+      expect(getInitialRunningCount(reko, 6)).toBe(-20);
+      expect(getInitialRunningCount(reko, 8)).toBe(-27);
+
+      // The table skips 3-5 and 7, so those interpolate between neighbours
+      expect(getInitialRunningCount(reko, 4)).toBeLessThan(-5);
+      expect(getInitialRunningCount(reko, 4)).toBeGreaterThan(-20);
+      expect(getInitialRunningCount(reko, 7)).toBeLessThan(-20);
+      expect(getInitialRunningCount(reko, 7)).toBeGreaterThan(-27);
+    });
+
+    it('differs from the KO formula where REKO says so', () => {
+      const reko = ALL_COUNTING_SYSTEMS.find(s => s.id === 'reko')!;
+      // KO's formula would give 0 / -4 / -20 / -28
+      expect(getInitialRunningCount(reko, 1)).not.toBe(getInitialRunningCount(KO, 1));
+      expect(getInitialRunningCount(reko, 8)).not.toBe(getInitialRunningCount(KO, 8));
+      expect(getInitialRunningCount(reko, 6)).toBe(getInitialRunningCount(KO, 6));
+    });
+
     it('follows a deck count change', () => {
       let state = createInitialState();
       state = gameReducer(state, { type: 'SET_COUNTING_SYSTEM', system: KO });

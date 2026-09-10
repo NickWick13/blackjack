@@ -34,10 +34,5 @@
   "indexCategoryStanding": "Standing Deviations",
   "indexCategoryDoubling": "Doubling Deviations",
   "indexCategorySplitting": "Splitting Deviations",
-  "indexCategoryOther": "Other Deviations",
-  "strategyName": {
-    "hi_opt_i_indices": "Hi-Opt I Indices",
-    "hi_opt_ii_indices": "Hi-Opt II Indices",
-    "uston_apc_indices": "Uston APC Indices"
-  }
+  "indexCategoryOther": "Other Deviations"
 }

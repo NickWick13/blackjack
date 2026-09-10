@@ -49,3 +49,19 @@ export const USTON_APC_INDICES = scaleStrategySet(ILLUSTRIOUS_18, 3, {
   systemId: 'uston-apc',
   description: 'Illustrious 18 的門檻，依 level-3 刻度換算（x3）',
 });
+
+/** FELT is a balanced level-2 count, so the Hi-Lo indices double */
+export const FELT_INDICES = scaleStrategySet(ILLUSTRIOUS_18, 2, {
+  id: 'felt_indices',
+  name: 'FELT Indices',
+  systemId: 'felt',
+  description: 'Illustrious 18 的門檻，依 level-2 刻度換算（x2）',
+});
+
+/** RAPC is a level-4 count, so the Hi-Lo indices quadruple */
+export const RAPC_INDICES = scaleStrategySet(ILLUSTRIOUS_18, 4, {
+  id: 'rapc_indices',
+  name: 'RAPC Indices',
+  systemId: 'rapc',
+  description: 'Illustrious 18 的門檻，依 level-4 刻度換算（x4）',
+});
