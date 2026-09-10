@@ -2,31 +2,19 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { Button } from '../common/Button';
+import { isInsuranceDecisionPending, getTotalBet } from '../../context/gameSelectors';
 import { formatMoney } from '../../lib/utils/formatMoney';
 
 export function InsuranceControls() {
   const { t } = useTranslation('game');
   const { state, dispatch } = useGame();
 
-  // Only show insurance when:
-  // 1. Game is in player_turn phase
-  // 2. Dealer's up card is Ace
-  // 3. Insurance is allowed by rules
-  // 4. Insurance hasn't been decided yet (0 = not decided, -1 = declined, >0 = taken)
-  // 5. No split hands yet (insurance offered before splits)
-  const shouldShowInsurance =
-    state.phase === 'player_turn' &&
-    state.dealerHand.length > 0 &&
-    state.dealerHand[0]?.rank === 'A' &&
-    state.rules.insuranceAllowed &&
-    state.insuranceBet === 0 &&
-    state.hands.length === 1 &&
-    state.hands[0].cards.length === 2;
+  // Offered on a dealer Ace, before anyone has acted, once per round - and it
+  // covers every spot the player is holding, not just the first one.
+  if (!isInsuranceDecisionPending(state)) return null;
 
-  if (!shouldShowInsurance) return null;
-
-  // Insurance costs exactly half the original bet
-  const insuranceCost = state.currentBet / 2;
+  // Insurance costs exactly half of everything on the table
+  const insuranceCost = getTotalBet(state) / 2;
   const canAffordInsurance = state.balance >= insuranceCost;
 
   const handleTakeInsurance = () => {

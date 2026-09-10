@@ -1,9 +1,17 @@
-import { GameState, GamePhase, PlayerHand } from '../types/game.types';
+import { GameState, GamePhase, PlayerHand, ComputerPlayer } from '../types/game.types';
 import { GameAction } from './gameActions';
 import { HandEvaluator } from '../lib/hand/HandEvaluator';
 import { PayoutCalculator } from '../lib/rules/PayoutCalculator';
-import { VEGAS_STRIP_RULES, HI_LO, DEFAULT_STARTING_BALANCE } from '../constants/gameDefaults';
+import {
+  VEGAS_STRIP_RULES,
+  HI_LO,
+  DEFAULT_STARTING_BALANCE,
+  MAX_COMPUTER_PLAYERS,
+  MAX_PLAYER_SPOTS,
+} from '../constants/gameDefaults';
+import { createComputerHand } from '../lib/ai/ComputerPlayer';
 import { getInitialRunningCount } from '../constants/countingSystems';
+import { clampSeatIndex } from './gameSelectors';
 
 /**
  * Index of the next hand still waiting to be played, at or after `from`.
@@ -20,6 +28,17 @@ function nextActiveHandIndex(hands: PlayerHand[], from: number): number {
  * Phase + activeHandIndex after a hand finishes (or after new hands appear).
  * Once no hand is active the dealer plays.
  */
+/**
+ * Build the computer-controlled seats for a given count.
+ * Existing seats keep their identity so React can reuse their nodes.
+ */
+function buildComputerPlayers(count: number, existing: ComputerPlayer[] = []): ComputerPlayer[] {
+  const clamped = Math.max(0, Math.min(count, MAX_COMPUTER_PLAYERS));
+  return Array.from({ length: clamped }, (_, i) =>
+    existing[i] ?? { id: `computer-${i + 1}`, seat: i + 1, hands: [] }
+  );
+}
+
 function advanceHands(hands: PlayerHand[], currentIndex: number) {
   const next = nextActiveHandIndex(hands, currentIndex);
   return {
@@ -42,6 +61,10 @@ export function createInitialState(): GameState {
     hands: [],
     activeHandIndex: 0,
     insuranceBet: 0,
+    computerPlayers: [],
+    playerSeated: true,
+    playerSpots: 1,
+    playerSeatIndex: 0,
     dealerHand: [],
     dealerValue: 0,
     dealerHoleCardHidden: false,
@@ -98,7 +121,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return createInitialState();
 
     case 'PLACE_BET':
-      if (action.amount > state.balance) {
+      // The bet rides on every spot the player is covering
+      if (action.amount * state.playerSpots > state.balance) {
         return { ...state, message: 'insufficientBalance' };
       }
       return {
@@ -115,19 +139,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'DEAL_INITIAL_CARDS': {
-      const playerBlackjack = HandEvaluator.isBlackjack(action.playerCards);
+      // With no player cards the round is an observation round: the other seats
+      // and the dealer play it out while the player watches and counts.
+      const isObserving = action.playerCards.length === 0;
       const dealerBlackjack = HandEvaluator.isBlackjack(action.dealerCards);
 
-      const playerHand: PlayerHand = {
-        id: 'hand-0',
-        cards: action.playerCards,
-        value: HandEvaluator.calculateValue(action.playerCards),
+      const playerHands: PlayerHand[] = action.playerCards.map((cards, spotIndex) => ({
+        id: `hand-${spotIndex}`,
+        spotIndex,
+        cards,
+        value: HandEvaluator.calculateValue(cards),
         bet: state.currentBet,
-        status: playerBlackjack ? 'blackjack' : 'active',
+        status: HandEvaluator.isBlackjack(cards) ? 'blackjack' : 'active',
         doubled: false,
         split: false,
         splitCount: 0,
-      };
+      }));
+
+      const totalBet = state.currentBet * playerHands.length;
 
       const dealerValue = HandEvaluator.calculateValue([action.dealerCards[0]]);
 
@@ -137,35 +166,57 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // tables in this project are not written for.
       // With an Ace up the insurance decision comes first, so the peek is
       // deferred until insurance is taken or declined.
+      // A spot dealt a blackjack is already settled and must be stepped over -
+      // the player acts on the first spot that still has a decision to make.
+      const opening = advanceHands(playerHands, 0);
+      const allSpotsBlackjack = !isObserving && opening.allHandsComplete;
+
       const insurancePending =
-        action.dealerCards[0].rank === 'A' && state.rules.insuranceAllowed && !playerBlackjack;
-      const roundEndsNow = playerBlackjack || (dealerBlackjack && !insurancePending);
+        !isObserving &&
+        action.dealerCards[0].rank === 'A' &&
+        state.rules.insuranceAllowed &&
+        !allSpotsBlackjack;
+      const roundEndsNow = allSpotsBlackjack || (dealerBlackjack && !insurancePending);
+
+      // Other seats get their two cards from the same shoe
+      const computerPlayers = state.computerPlayers.map((player, i) => ({
+        ...player,
+        hands: action.computerCards?.[i] ? [createComputerHand(action.computerCards[i])] : [],
+      }));
 
       return {
         ...state,
-        phase: roundEndsNow ? 'dealer_turn' : 'player_turn',
-        hands: [playerHand],
+        // Nobody to act for when observing: straight to the other seats
+        phase: isObserving || roundEndsNow ? 'dealer_turn' : 'player_turn',
+        activeHandIndex: opening.activeHandIndex,
+        hands: playerHands,
+        computerPlayers,
         dealerHand: action.dealerCards,
         dealerValue,
         dealerHoleCardHidden: true,
-        balance: state.balance - state.currentBet,
-        lastBet: state.currentBet, // Remember this bet for next round
-        activeHandIndex: 0,
-        message: playerBlackjack
-          ? 'blackjack'
-          : dealerBlackjack && !insurancePending
-            ? 'dealerBlackjack'
-            : 'yourTurn',
-        statistics: {
-          ...state.statistics,
-          totalWagered: state.statistics.totalWagered + state.currentBet,
-        },
+        // An observation round costs nothing and wagers nothing
+        balance: isObserving ? state.balance : state.balance - totalBet,
+        lastBet: isObserving ? state.lastBet : state.currentBet,
+        message: isObserving
+          ? 'observingRound'
+          : allSpotsBlackjack
+            ? 'blackjack'
+            : dealerBlackjack && !insurancePending
+              ? 'dealerBlackjack'
+              : 'yourTurn',
+        statistics: isObserving
+          ? state.statistics
+          : {
+              ...state.statistics,
+              totalWagered: state.statistics.totalWagered + totalBet,
+            },
       };
     }
 
     case 'TAKE_INSURANCE': {
-      // Insurance is exactly half the original bet
-      const insuranceAmount = state.currentBet / 2;
+      // Insurance is exactly half the money on the table, all spots included
+      const insuranceAmount =
+        state.hands.reduce((sum, hand) => sum + hand.bet, 0) / 2;
       if (state.balance < insuranceAmount) {
         return { ...state, message: 'insufficientBalance' };
       }
@@ -298,6 +349,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const hand1: PlayerHand = {
         id: `hand-${state.activeHandIndex}-1`,
+        spotIndex: currentHand.spotIndex,
         cards: [currentHand.cards[0], action.newCards[0]],
         value: HandEvaluator.calculateValue([currentHand.cards[0], action.newCards[0]]),
         bet: currentHand.bet,
@@ -309,6 +361,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const hand2: PlayerHand = {
         id: `hand-${state.activeHandIndex}-2`,
+        spotIndex: currentHand.spotIndex,
         cards: [currentHand.cards[1], action.newCards[1]],
         value: HandEvaluator.calculateValue([currentHand.cards[1], action.newCards[1]]),
         bet: currentHand.bet,
@@ -517,6 +570,70 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
+    case 'SET_COMPUTER_PLAYER_COUNT': {
+      // Seats can only be added or removed between rounds
+      if (state.phase !== 'betting' && state.phase !== 'resolution') return state;
+      const computerPlayers = buildComputerPlayers(action.count, state.computerPlayers);
+      return {
+        ...state,
+        computerPlayers,
+        playerSeatIndex: clampSeatIndex(state.playerSeatIndex, computerPlayers.length),
+      };
+    }
+
+    case 'SIT_IN':
+      if (state.phase !== 'betting' && state.phase !== 'resolution') return state;
+      if (state.playerSeated) return state;
+      return { ...state, playerSeated: true, message: 'joinedTable' };
+
+    case 'SIT_OUT':
+      if (state.phase !== 'betting' && state.phase !== 'resolution') return state;
+      if (!state.playerSeated) return state;
+      // Step away from the bet as well - nothing is riding on the next round
+      return {
+        ...state,
+        playerSeated: false,
+        hands: [],
+        currentBet: 0,
+        message: 'watchingTable',
+      };
+
+    case 'SET_PLAYER_SPOTS':
+      if (state.phase !== 'betting' && state.phase !== 'resolution') return state;
+      return {
+        ...state,
+        playerSpots: Math.max(1, Math.min(action.count, MAX_PLAYER_SPOTS)),
+      };
+
+    case 'SET_PLAYER_SEAT_INDEX':
+      if (state.phase !== 'betting' && state.phase !== 'resolution') return state;
+      return {
+        ...state,
+        playerSeatIndex: clampSeatIndex(action.index, state.computerPlayers.length),
+      };
+
+    case 'PLAY_COMPUTER_HANDS': {
+      // A computer seat plays its whole turn at once - it has no decisions the
+      // player waits on - and every card it drew goes into the running count.
+      const countDelta = action.drawnCards.reduce(
+        (sum, card) => sum + (state.countingSystem.values[card.rank] || 0),
+        0
+      );
+
+      const computerPlayers = state.computerPlayers.map((player, i) =>
+        i === action.playerIndex ? { ...player, hands: action.hands } : player
+      );
+
+      return {
+        ...state,
+        computerPlayers,
+        runningCount: state.runningCount + countDelta,
+        cardsRemaining: action.cardsRemaining,
+        totalCards: action.totalCards,
+        penetrationReached: action.cardsRemaining / action.totalCards <= (1 - state.rules.penetration),
+      };
+    }
+
     case 'DEALER_HIT_CARD': {
       // Combine DEALER_HIT + UPDATE_COUNT + UPDATE_SHOE_STATE
       const newDealerHand = [...state.dealerHand, action.card];
@@ -657,6 +774,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       );
       totalPayout += insurancePayout;
 
+      // An observation round has no hands of the player's own: nothing is won,
+      // nothing is lost, and it must not show up in the statistics or the
+      // balance history as a hand played.
+      if (state.hands.length === 0) {
+        return { ...state, phase: 'resolution', message: 'roundComplete' };
+      }
+
       // Calculate new balance
       const newBalance = state.balance + totalPayout;
       const newHandNumber = state.statistics.handsPlayed + 1;
@@ -704,13 +828,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         phase: 'betting',
         hands: [],
+        computerPlayers: state.computerPlayers.map(player => ({ ...player, hands: [] })),
         dealerHand: [],
         dealerValue: 0,
         dealerHoleCardHidden: false,
-        currentBet: state.lastBet, // Restore previous bet amount
+        currentBet: state.playerSeated ? state.lastBet : 0, // Restore previous bet
         activeHandIndex: 0,
         insuranceBet: 0,
-        message: 'placeNextBet',
+        message: state.playerSeated ? 'placeNextBet' : 'watchingTable',
       };
 
     case 'UPDATE_COUNT':
@@ -768,6 +893,26 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         penetrationReached: false,
         runningCount: getInitialRunningCount(state.countingSystem, state.rules.deckCount),
         message: 'shoeShuffled',
+      };
+
+    case 'CHANGE_TABLE':
+      // Walk away from a shoe: a freshly shuffled deck and a count back at its
+      // starting value. Balance and statistics carry over to the new table.
+      return {
+        ...state,
+        phase: 'betting',
+        hands: [],
+        computerPlayers: state.computerPlayers.map(player => ({ ...player, hands: [] })),
+        dealerHand: [],
+        dealerValue: 0,
+        dealerHoleCardHidden: false,
+        activeHandIndex: 0,
+        insuranceBet: 0,
+        cardsRemaining: action.cardsRemaining,
+        totalCards: action.totalCards,
+        penetrationReached: false,
+        runningCount: getInitialRunningCount(state.countingSystem, state.rules.deckCount),
+        message: 'tableChanged',
       };
 
     case 'SET_MESSAGE':

@@ -9,5 +9,16 @@
   "hide": "Hide",
   "dealCards": "Deal Cards",
   "clearBet": "Clear Bet",
-  "dealer": "Dealer"
+  "dealer": "Dealer",
+  "changeTable": "Palit ng Mesa",
+  "otherPlayers": "Ibang Manlalaro",
+  "seatLabel": "Upuan {{seat}}",
+  "waitingForDeal": "Naghihintay",
+  "sitIn": "Sumali sa Mesa",
+  "sitOut": "Manood",
+  "yourSeat": "IKAW",
+  "seatPosition": "Upuan Mo",
+  "dealObserveRound": "Mag-deal (nanonood)",
+  "seatPositionHint": "{{before}} bago ka, {{after}} pagkatapos mo",
+  "playerSpots": "Mga Puwesto Mo"
 }

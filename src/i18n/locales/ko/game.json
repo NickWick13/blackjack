@@ -46,5 +46,11 @@
     "J": "잭: 10점",
     "Q": "퀸: 10점",
     "K": "킹: 10점"
-  }
+  },
+  "tableChanged": "테이블 변경 - 카드를 다시 섞었습니다",
+  "dealerBlackjack": "딜러 블랙잭",
+  "observingRound": "이번 라운드 관전 중",
+  "joinedTable": "테이블 참가 - 베팅하세요",
+  "watchingTable": "관전 중 - 다른 자리는 계속 진행됩니다",
+  "noOneAtTable": "먼저 다른 플레이어를 추가하거나 직접 앉으세요"
 }

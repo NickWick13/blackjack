@@ -7,5 +7,6 @@
   "surrender": "Surrender ${{amount}}",
   "soft": "Soft {{value}}",
   "bet": "Bet",
-  "bustValue": "Bust ({{value}})"
+  "bustValue": "Bust ({{value}})",
+  "surrendered": "Sumuko"
 }

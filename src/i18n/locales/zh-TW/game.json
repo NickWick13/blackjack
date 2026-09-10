@@ -47,5 +47,10 @@
     "J": "J（Jack）：10 點",
     "Q": "Q（Queen）：10 點",
     "K": "K（King）：10 點"
-  }
+  },
+  "tableChanged": "已換桌 - 重新洗牌",
+  "observingRound": "觀看本回合",
+  "joinedTable": "已加入牌桌 - 請下注",
+  "watchingTable": "觀看中 - 其他玩家繼續打",
+  "noOneAtTable": "請先加入電腦玩家，或自己入座"
 }

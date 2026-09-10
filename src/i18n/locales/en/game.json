@@ -47,5 +47,10 @@
     "J": "Jack: 10 points",
     "Q": "Queen: 10 points",
     "K": "King: 10 points"
-  }
+  },
+  "tableChanged": "New table - shoe shuffled",
+  "observingRound": "Watching this round",
+  "joinedTable": "Joined the table - place your bet",
+  "watchingTable": "Watching - the other seats keep playing",
+  "noOneAtTable": "Add another player first, or join the table"
 }

@@ -1,4 +1,5 @@
 {
   "selectChipValue": "Select Chip Value",
-  "currentBet": "Current Bet"
+  "currentBet": "Current Bet",
+  "perSpotTotal": "(x{{spots}}자리 = ${{total}})"
 }

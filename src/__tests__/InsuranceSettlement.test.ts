@@ -39,7 +39,7 @@ describe('Insurance settlement', () => {
       state = gameReducer(state, { type: 'PLACE_BET', amount: 100 });
       return gameReducer(state, {
         type: 'DEAL_INITIAL_CARDS',
-        playerCards: [card('10'), card('7', 'hearts')],
+        playerCards: [[card('10'), card('7', 'hearts')]],
         dealerCards: [card('A'), holeCard],
       });
     };

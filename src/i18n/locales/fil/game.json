@@ -46,5 +46,11 @@
     "J": "Jack: 10 puntos",
     "Q": "Queen: 10 puntos",
     "K": "King: 10 puntos"
-  }
+  },
+  "tableChanged": "Bagong mesa - binalasa ang baraha",
+  "dealerBlackjack": "Blackjack ang dealer",
+  "observingRound": "Nanonood sa round na ito",
+  "joinedTable": "Sumali sa mesa - tumaya na",
+  "watchingTable": "Nanonood - tuloy ang ibang upuan",
+  "noOneAtTable": "Magdagdag muna ng manlalaro, o sumali sa mesa"
 }

@@ -4,6 +4,7 @@ import { PlayerHand, GameRules } from '../types/game.types';
 // Helper to create a mock player hand
 const createHand = (bet: number, value: number, status: PlayerHand['status'] = 'active'): PlayerHand => ({
   id: 'test-hand',
+  spotIndex: 0,
   cards: [], // Cards not needed for payout calculation
   value,
   bet,

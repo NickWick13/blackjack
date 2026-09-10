@@ -18,7 +18,11 @@ const card = (rank: Card['rank'], suit: Card['suit'] = 'spades'): Card => ({ ran
 const dealt = (playerCards: Card[], dealerCards: Card[], bet = 100): GameState => {
   let state = createInitialState();
   state = gameReducer(state, { type: 'PLACE_BET', amount: bet });
-  return gameReducer(state, { type: 'DEAL_INITIAL_CARDS', playerCards, dealerCards });
+  return gameReducer(state, {
+    type: 'DEAL_INITIAL_CARDS',
+    playerCards: [playerCards], // one betting spot
+    dealerCards,
+  });
 };
 
 describe('Dealer peek', () => {

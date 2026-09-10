@@ -4,6 +4,8 @@ import { useGame } from '../../context/GameContext';
 import { useGameLogic } from '../../hooks/useGameLogic';
 import { DealerHand } from './DealerHand';
 import { PlayerHand } from './PlayerHand';
+import { ComputerPlayerHand } from './ComputerPlayerHand';
+import { TableControls } from './TableControls';
 import { ActionButtons } from './ActionButtons';
 import { BettingControls } from './BettingControls';
 import { InsuranceControls } from './InsuranceControls';
@@ -20,14 +22,29 @@ import { ErrorBoundary } from '../common/ErrorBoundary';
 import { Button } from '../common/Button';
 import { BalanceChartModal } from '../charts/BalanceChartModal';
 import { theme } from '../../styles';
+import {
+  getSeatOrder,
+  getComputerSeatsBeforePlayer,
+  hasPendingSeats,
+  isInsuranceDecisionPending,
+} from '../../context/gameSelectors';
 import { formatMoney } from '../../lib/utils/formatMoney';
 
 export function GameBoard() {
   const { t } = useTranslation(['common', 'game']);
   const { state, dispatch } = useGame();
-  const { playDealerHand, newRound, dealCards } = useGameLogic();
+  const { playDealerHand, playSeatsBeforePlayer, newRound, dealCards } = useGameLogic();
   const dealerPlayingRef = useRef(false);
+  const seatsBeforePlayerRef = useRef(false);
   const [selectedChip, setSelectedChip] = useState(25);
+
+  // The table row has a fixed budget: boxes shrink as seats and spots are added
+  const seatCount = getSeatOrder(state).length;
+  const seatWidth = Math.max(74, Math.min(108, Math.floor(640 / Math.max(seatCount, 1)) - 8));
+
+  /** Table position (1-based) of one of the player's betting spots */
+  const spotSeatNumber = (spotIndex: number) =>
+    getSeatOrder(state).findIndex(seat => seat.kind === 'player' && seat.spot === spotIndex) + 1;
   const [showBalanceChart, setShowBalanceChart] = useState(false);
 
   // Auto-play dealer turn (防止雙重執行)
@@ -39,6 +56,23 @@ export function GameBoard() {
       playDealerHand();
     }
   }, [state.phase, state.dealerHand.length, playDealerHand]);
+
+  // Seats sitting before the player act first - after the insurance decision,
+  // before the player has to choose
+  useEffect(() => {
+    if (state.phase !== 'player_turn') {
+      seatsBeforePlayerRef.current = false;
+      return;
+    }
+    if (seatsBeforePlayerRef.current) return;
+    if (isInsuranceDecisionPending(state)) return;
+
+    const seatsBefore = getComputerSeatsBeforePlayer(state);
+    if (!hasPendingSeats(state.computerPlayers, seatsBefore)) return;
+
+    seatsBeforePlayerRef.current = true;
+    playSeatsBeforePlayer();
+  }, [state, playSeatsBeforePlayer]);
 
   // 新回合開始時重設 ref
   useEffect(() => {
@@ -100,7 +134,10 @@ export function GameBoard() {
         <ErrorBoundary>
           {/* Main Game Area - Fixed height container */}
           <div style={{
-            height: '600px',
+            // The row of computer seats needs its own space on top of the
+            // dealer / hint / player layout
+            height:
+              state.computerPlayers.length > 0 || state.playerSpots > 1 ? '700px' : '600px',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column'
@@ -112,24 +149,87 @@ export function GameBoard() {
               </div>
             )}
 
+            {/* The table, in seat order - the player's own slot is marked so the
+                position (and therefore who acts before them) is visible */}
+            {(state.computerPlayers.length > 0 || state.playerSpots > 1) && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'flex-start',
+                  marginTop: theme.spacing.sm,
+                }}
+              >
+                {getSeatOrder(state).map((seat, position) =>
+                  seat.kind === 'player' ? (
+                    <div
+                      key={`player-spot-${seat.spot}`}
+                      style={{
+                        width: `${seatWidth}px`,
+                        margin: '0 4px',
+                        padding: '6px 8px',
+                        border: `1px dashed ${theme.colors.warning}`,
+                        borderRadius: theme.borderRadius.md,
+                        color: theme.colors.warning,
+                        fontSize: theme.typography.fontSize.xs,
+                        fontWeight: theme.typography.fontWeight.bold,
+                        textAlign: 'center',
+                        alignSelf: 'stretch',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {t('common:seatLabel', { seat: position + 1 })}
+                      <br />
+                      {t('common:yourSeat')}
+                    </div>
+                  ) : (
+                    <ComputerPlayerHand
+                      key={state.computerPlayers[seat.index].id}
+                      player={state.computerPlayers[seat.index]}
+                      seatNumber={position + 1}
+                      width={seatWidth}
+                    />
+                  )
+                )}
+              </div>
+            )}
+
             {/* Strategy Hint */}
             <StrategyHint />
 
-            {/* Player Hands */}
+            {/* Player Hands - several spots plus splits can add up, so this row
+                scrolls rather than wrapping out of the fixed-height table */}
             {state.hands.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: state.hands.length > 3 ? 'flex-start' : 'center',
+                  overflowX: 'auto',
+                  paddingBottom: '4px',
+                }}
+              >
                 {state.hands.map((hand, index) => (
                   <PlayerHand
                     key={hand.id}
                     hand={hand}
                     isActive={index === state.activeHandIndex && state.phase === 'player_turn'}
+                    seatLabel={
+                      state.playerSpots > 1
+                        ? t('common:seatLabel', { seat: spotSeatNumber(hand.spotIndex) })
+                        : undefined
+                    }
+                    compact={state.hands.length > 2}
                   />
                 ))}
               </div>
             )}
 
             {/* Betting Controls - Chip selection - Fills remaining space */}
-            {state.phase === 'betting' && (
+            {state.phase === 'betting' && state.playerSeated && (
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <BettingControls selectedChip={selectedChip} onChipSelect={setSelectedChip} />
               </div>
@@ -167,7 +267,7 @@ export function GameBoard() {
             <ActionButtons />
 
             {/* Control Buttons - Conditionally rendered based on phase */}
-            {state.phase === 'betting' && state.currentBet > 0 && (
+            {state.phase === 'betting' && state.playerSeated && state.currentBet > 0 && (
               <>
                 <Button
                   variant="success"
@@ -184,6 +284,17 @@ export function GameBoard() {
                   {t('common:clearBet')}
                 </Button>
               </>
+            )}
+            {/* Watching: deal a round to the other seats and keep counting */}
+            {state.phase === 'betting' && !state.playerSeated && (
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={dealCards}
+                disabled={state.computerPlayers.length === 0}
+              >
+                👀 {t('common:dealObserveRound')}
+              </Button>
             )}
             {state.phase === 'resolution' && (
               <Button
@@ -217,6 +328,10 @@ export function GameBoard() {
             >
               {t('common:resetGame')}
             </Button>
+          </div>
+
+          <div style={{ marginTop: theme.spacing.md }}>
+            <TableControls />
           </div>
         </div>
 

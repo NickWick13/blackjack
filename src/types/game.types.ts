@@ -32,6 +32,8 @@ export interface GameRules {
 
 export interface PlayerHand {
   id: string;
+  /** Which of the player's betting spots this hand belongs to (0-based) */
+  spotIndex: number;
   cards: Card[];
   value: number;
   bet: number;
@@ -41,6 +43,31 @@ export interface PlayerHand {
   splitCount: number; // Track split depth
   result?: HandResult;
   payout?: number;
+}
+
+/**
+ * One hand belonging to a computer-controlled seat.
+ *
+ * Computer players have no chips: they exist to consume cards from the shoe the
+ * way real players at the table would, which is what makes the count - and the
+ * cards the human receives - realistic. They never bet, win or lose money.
+ */
+export interface ComputerHand {
+  cards: Card[];
+  value: number;
+  status: HandStatus;
+}
+
+/**
+ * A computer-controlled seat that plays basic strategy only (no counting,
+ * no index plays, no money).
+ */
+export interface ComputerPlayer {
+  id: string;
+  /** 1-based seat number, for display */
+  seat: number;
+  /** Usually one hand; more after a split */
+  hands: ComputerHand[];
 }
 
 export interface CountingSystem {
@@ -158,6 +185,29 @@ export interface GameState {
   hands: PlayerHand[];
   activeHandIndex: number;
   insuranceBet: number;
+
+  // Other seats at the table (basic strategy only, no chips)
+  computerPlayers: ComputerPlayer[];
+
+  /**
+   * Whether the player is in the game or standing behind the table watching.
+   * Sitting out still deals rounds to the other seats, so the count keeps
+   * moving - that is the whole point of back-counting a shoe before joining.
+   */
+  playerSeated: boolean;
+
+  /**
+   * How many consecutive betting spots the player is covering.
+   * Each spot gets its own hand and its own bet of `currentBet`.
+   */
+  playerSpots: number;
+
+  /**
+   * Where the player's spots start among the other seats, 0 = first base.
+   * Seats before this position act first and their cards are on the table
+   * before the player has to decide; seats after act later.
+   */
+  playerSeatIndex: number;
 
   // Dealer state
   dealerHand: Card[];

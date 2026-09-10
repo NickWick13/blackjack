@@ -10,5 +10,16 @@
   "dealCards": "發牌",
   "clearBet": "清除注額",
   "dealer": "莊家",
-  "viewChart": "餘額圖表"
+  "viewChart": "餘額圖表",
+  "changeTable": "換桌",
+  "otherPlayers": "其他玩家",
+  "seatLabel": "座位 {{seat}}",
+  "waitingForDeal": "等待發牌",
+  "sitIn": "加入牌桌",
+  "sitOut": "在旁觀看",
+  "yourSeat": "你的位子",
+  "seatPosition": "你的位置",
+  "dealObserveRound": "發牌（觀看）",
+  "seatPositionHint": "{{before}} 家在你之前出牌，{{after}} 家在你之後",
+  "playerSpots": "你的注區"
 }

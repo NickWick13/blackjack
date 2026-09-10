@@ -170,6 +170,7 @@ describe('AIPlayer', () => {
     it('should recommend hit on hard 12 vs dealer 7', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('2')],
         value: 12,
         bet: 10,
@@ -193,6 +194,7 @@ describe('AIPlayer', () => {
     it('should recommend stand on hard 17', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('7')],
         value: 17,
         bet: 10,
@@ -216,6 +218,7 @@ describe('AIPlayer', () => {
     it('should recommend double on hard 11', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('5'), createCard('6')],
         value: 11,
         bet: 10,
@@ -239,6 +242,7 @@ describe('AIPlayer', () => {
     it('should recommend split on pair of 8s', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('8'), createCard('8')],
         value: 16,
         bet: 10,
@@ -262,6 +266,7 @@ describe('AIPlayer', () => {
     it('should fallback to hit when cannot double on DH', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('5'), createCard('4')],
         value: 9,
         bet: 10,

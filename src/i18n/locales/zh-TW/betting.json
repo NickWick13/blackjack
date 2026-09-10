@@ -1,4 +1,5 @@
 {
   "selectChipValue": "選擇籌碼面值",
-  "currentBet": "當前注額"
+  "currentBet": "當前注額",
+  "perSpotTotal": "（×{{spots}} 注區 = ${{total}}）"
 }

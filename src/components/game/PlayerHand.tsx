@@ -8,9 +8,18 @@ import { formatMoney } from '../../lib/utils/formatMoney';
 interface PlayerHandProps {
   hand: PlayerHandType;
   isActive: boolean;
+  /** Which box this hand belongs to - only shown when covering several spots */
+  seatLabel?: string;
+  /** Tighter layout for when several hands share the table */
+  compact?: boolean;
 }
 
-export const PlayerHand = memo(function PlayerHand({ hand, isActive }: PlayerHandProps) {
+export const PlayerHand = memo(function PlayerHand({
+  hand,
+  isActive,
+  seatLabel,
+  compact = false,
+}: PlayerHandProps) {
   const { t } = useTranslation('hand');
   const getStatusColor = () => {
     if (hand.result === 'win' || hand.result === 'blackjack') return '#4ade80';
@@ -36,13 +45,27 @@ export const PlayerHand = memo(function PlayerHand({ hand, isActive }: PlayerHan
       style={{
         border: `2px solid ${getStatusColor()}`,
         borderRadius: '8px',
-        padding: '16px',
-        margin: '8px',
+        padding: compact ? '10px' : '16px',
+        margin: compact ? '4px' : '8px',
         backgroundColor: 'rgba(0, 0, 0, 0.3)',
-        minWidth: '200px',
+        minWidth: compact ? '164px' : '200px',
+        flex: '0 0 auto',
         opacity: isActive ? 1 : 0.7,
       }}
     >
+      {seatLabel && (
+        <div
+          style={{
+            fontSize: '12px',
+            color: '#94a3b8',
+            fontWeight: 'bold',
+            marginBottom: '4px',
+          }}
+        >
+          {seatLabel}
+        </div>
+      )}
+
       <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
         <span style={{ fontWeight: 'bold', color: getStatusColor() }}>
           {(() => {

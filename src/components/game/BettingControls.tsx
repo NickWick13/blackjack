@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { useAIPlayer } from '../../hooks/useAIPlayer';
 import { theme, textStyles, getChipColor, getOpacity, getCursor } from '../../styles';
+import { formatMoney } from '../../lib/utils/formatMoney';
 
 const CHIP_VALUES = [25, 50, 100, 250, 500];
 
@@ -19,7 +20,8 @@ export function BettingControls({ selectedChip, onChipSelect }: BettingControlsP
   const isAIPlaying = aiState.isEnabled && aiState.isPlaying;
 
   const addBet = (amount: number) => {
-    if (state.balance >= amount) {
+    // Every spot carries this bet, so the whole block has to be affordable
+    if (state.balance >= (state.currentBet + amount) * state.playerSpots) {
       dispatch({ type: 'PLACE_BET', amount: state.currentBet + amount });
     }
   };
@@ -90,7 +92,15 @@ export function BettingControls({ selectedChip, onChipSelect }: BettingControlsP
           {t('common:currentBet')}: <span style={{
             color: theme.colors.warning,
             fontWeight: theme.typography.fontWeight.bold,
-          }}>${state.currentBet}</span>
+          }}>${formatMoney(state.currentBet)}</span>
+          {state.playerSpots > 1 && (
+            <span style={{ fontSize: theme.typography.fontSize.base, marginLeft: theme.spacing.sm }}>
+              {t('betting:perSpotTotal', {
+                spots: state.playerSpots,
+                total: formatMoney(state.currentBet * state.playerSpots),
+              })}
+            </span>
+          )}
         </div>
       </div>
     </div>

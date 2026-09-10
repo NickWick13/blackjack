@@ -7,5 +7,6 @@
   "surrender": "投降 ${{amount}}",
   "soft": "軟牌 {{value}}",
   "bet": "注額",
-  "bustValue": "爆牌 ({{value}})"
+  "bustValue": "爆牌 ({{value}})",
+  "surrendered": "投降"
 }

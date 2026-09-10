@@ -22,7 +22,7 @@ import { SYSTEM_STRATEGY_MAP } from '../constants/systemStrategyPairs';
 const card = (rank: Card['rank'], suit: Card['suit'] = 'spades'): Card => ({ rank, suit });
 
 const hand = (cards: Card[]): PlayerHand => ({
-  id: 'h', cards, value: HandEvaluator.calculateValue(cards), bet: 100,
+  id: 'h', spotIndex: 0, cards, value: HandEvaluator.calculateValue(cards), bet: 100,
   status: 'active', doubled: false, split: false, splitCount: 0,
 });
 

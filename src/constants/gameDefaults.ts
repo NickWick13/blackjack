@@ -49,5 +49,19 @@ export const ATLANTIC_CITY_RULES: GameRules = {
 };
 
 export const DEFAULT_STARTING_BALANCE = 25000;
+
+/**
+ * Most computer-controlled seats that can share the table.
+ * More seats burn through the shoe faster, which is the point: the count moves
+ * quicker and fewer rounds fit before the shuffle, exactly as at a full table.
+ */
+export const MAX_COMPUTER_PLAYERS = 5;
+
+/**
+ * Most betting spots one player can cover at once.
+ * Casinos let a player buy several consecutive boxes; for a counter it means
+ * more money on the table when the count is good, and a faster shoe.
+ */
+export const MAX_PLAYER_SPOTS = 3;
 export const DEFAULT_MIN_BET = 25;
 export const DEFAULT_MAX_BET = 5000;

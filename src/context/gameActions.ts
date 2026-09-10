@@ -1,5 +1,5 @@
 import { Card } from '../types/card.types';
-import { GameRules, CountingSystem } from '../types/game.types';
+import { GameRules, CountingSystem, ComputerHand } from '../types/game.types';
 
 export type GameAction =
   // Configuration
@@ -11,7 +11,17 @@ export type GameAction =
   | { type: 'CLEAR_BET' }
 
   // Dealing phase
-  | { type: 'DEAL_INITIAL_CARDS'; playerCards: Card[]; dealerCards: Card[] }
+  | {
+      type: 'DEAL_INITIAL_CARDS';
+      /**
+       * Two cards per betting spot the player is covering.
+       * Empty while the player is sitting out and only watching.
+       */
+      playerCards: Card[][];
+      dealerCards: Card[];
+      /** Two cards per computer-controlled seat, in seat order */
+      computerCards?: Card[][];
+    }
   | { type: 'OFFER_INSURANCE' }
   | { type: 'TAKE_INSURANCE' }
   | { type: 'DECLINE_INSURANCE' }
@@ -33,6 +43,22 @@ export type GameAction =
   | { type: 'DEALER_HIT'; card: Card }
   | { type: 'DEALER_STAND' }
 
+  // Table seat management
+  | { type: 'SET_COMPUTER_PLAYER_COUNT'; count: number }
+  | { type: 'SIT_IN' }
+  | { type: 'SIT_OUT' }
+  | { type: 'SET_PLAYER_SEAT_INDEX'; index: number }
+  | { type: 'SET_PLAYER_SPOTS'; count: number }
+  | {
+      type: 'PLAY_COMPUTER_HANDS';
+      playerIndex: number;
+      hands: ComputerHand[];
+      /** Cards the seat drew, for the running count */
+      drawnCards: Card[];
+      cardsRemaining: number;
+      totalCards: number;
+    }
+
   // Compound dealer actions (batched for performance)
   | { type: 'DEALER_HIT_CARD'; card: Card; cardsRemaining: number; totalCards: number }
 
@@ -52,5 +78,6 @@ export type GameAction =
 
   // Shoe management
   | { type: 'SHUFFLE_SHOE' }
+  | { type: 'CHANGE_TABLE'; cardsRemaining: number; totalCards: number }
   | { type: 'UPDATE_SHOE_STATE'; cardsRemaining: number; totalCards: number }
   | { type: 'SET_MESSAGE'; message: string };

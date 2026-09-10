@@ -75,9 +75,10 @@ export const ActionButtons = memo(function ActionButtons() {
     if (state.phase !== 'player_turn') return false;
     if (!currentHand || currentHand.status !== 'active') return false;
     if (currentHand.cards.length !== 2) return false;
-    if (state.hands.length > 1) return false;
+    // Not after a split - but a second betting spot is still a first decision
+    if (currentHand.split) return false;
     return true;
-  }, [isAIPlaying, state.phase, currentHand, state.hands.length, state.rules]);
+  }, [isAIPlaying, state.phase, currentHand, state.rules]);
 
   // Render buttons directly without wrapper for inline display
   return (

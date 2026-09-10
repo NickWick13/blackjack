@@ -5,7 +5,14 @@ import { useGameLogic } from './useGameLogic';
 import { AIPlayer, AIDecision } from '../lib/ai/AIPlayer';
 import { StrategyResolver } from '../lib/strategy/StrategyResolver';
 import { useInterval } from './useInterval';
-import { getEffectiveCount, getActiveStrategySet } from '../context/gameSelectors';
+import {
+  getEffectiveCount,
+  getActiveStrategySet,
+  getComputerSeatsBeforePlayer,
+  hasPendingSeats,
+  isInsuranceDecisionPending,
+  getTotalBet,
+} from '../context/gameSelectors';
 import { isPair } from '../lib/deck/Card';
 import { DEFAULT_MIN_BET, DEFAULT_MAX_BET } from '../constants/gameDefaults';
 
@@ -177,7 +184,7 @@ export function useAIPlayer() {
     setAIState(prev => ({
       ...prev,
       stuckDetected: true,
-      errorMessage: `AI stuck in ${aiState.aiPhase} for >10s`,
+      errorMessage: `AI stuck in ${aiState.aiPhase}`,
     }));
 
     // Try to sync AI phase to game phase before giving up
@@ -308,8 +315,9 @@ export function useAIPlayer() {
   }, [logAIState, state.phase, transitionToPhase]);
 
   const handlePlacingBetPhase = useCallback(() => {
+    // The bet rides on every spot, so the affordable size is per spot
     const decision = aiPlayer.calculateBet(
-      state.balance,
+      state.balance / state.playerSpots,
       effectiveCount,
       DEFAULT_MIN_BET,
       DEFAULT_MAX_BET,
@@ -322,7 +330,7 @@ export function useAIPlayer() {
 
     logAIState('Placed bet', { amount: decision.betAmount });
     transitionToPhase('dealing_cards');
-  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state.balance, state.countingSystem.betThresholds, transitionToPhase, updateStatistics]);
+  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state.balance, state.playerSpots, state.countingSystem.betThresholds, transitionToPhase, updateStatistics]);
 
   const handleDealingCardsPhase = useCallback(() => {
     if (state.currentBet === 0) {
@@ -363,17 +371,14 @@ export function useAIPlayer() {
   }, [logAIState, state.dealerHand, state.insuranceBet, state.phase, state.rules.insuranceAllowed, transitionToPhase]);
 
   /**
-   * True when the dealer is showing an Ace and the insurance decision is still open.
+   * True when the dealer is showing an Ace and the insurance decision is still
+   * open. The decision covers every spot the player is holding, so it cannot be
+   * keyed on there being exactly one hand.
    */
-  const isInsurancePending = useCallback(() => {
-    return (
-      state.dealerHand[0]?.rank === 'A' &&
-      state.rules.insuranceAllowed &&
-      state.insuranceBet === 0 &&
-      state.hands.length === 1 &&
-      state.hands[0]?.cards.length === 2
-    );
-  }, [state.dealerHand, state.hands, state.insuranceBet, state.rules.insuranceAllowed]);
+  const isInsurancePending = useCallback(
+    () => isInsuranceDecisionPending(state),
+    [state]
+  );
 
   /**
    * Take or decline insurance using the system-specific insurance index.
@@ -384,7 +389,8 @@ export function useAIPlayer() {
    * took insurance at all - the single most valuable index play in the set.
    */
   const decideInsurance = useCallback(() => {
-    const maxInsurance = state.currentBet / 2; // Insurance is half of original bet
+    // Insurance is half of everything on the table, all spots included
+    const maxInsurance = getTotalBet(state) / 2;
 
     const decision = aiPlayer.decideInsurance(
       effectiveCount,
@@ -407,7 +413,7 @@ export function useAIPlayer() {
     } else {
       dispatch({ type: 'DECLINE_INSURANCE' });
     }
-  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state.balance, state.countingSystem.insuranceIndex, state.currentBet]);
+  }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state]);
 
   const handleInsuranceDecisionPhase = useCallback(() => {
     decideInsurance();
@@ -440,6 +446,13 @@ export function useAIPlayer() {
     if (currentHand.status !== 'active') {
       // Hand already resolved, wait for next hand or phase change
       logAIState('Hand not active', { status: currentHand.status });
+      return;
+    }
+
+    // Seats sitting before the player act first - their cards are part of the
+    // count the AI is about to make a decision on
+    if (hasPendingSeats(state.computerPlayers, getComputerSeatsBeforePlayer(state))) {
+      logAIState('Waiting for the seats before us to play');
       return;
     }
 
@@ -481,7 +494,7 @@ export function useAIPlayer() {
     const canSurrender =
       state.rules.lateSurrender &&
       currentHand.cards.length === 2 &&
-      state.hands.length === 1;
+      !currentHand.split;
 
     // Use effective count for strategy deviations
     const decision = aiPlayer.decideAction(
@@ -633,8 +646,11 @@ export function useAIPlayer() {
     }
 
     // STUCK DETECTION
+    // Every computer seat plays between the player's last action and the
+    // dealer's turn, so the budget grows with the number of seats at the table.
+    const stuckTimeoutMs = 10000 + state.computerPlayers.length * 2000;
     const elapsedInPhase = Date.now() - aiState.phaseEnterTime;
-    if (elapsedInPhase > 10000) { // 10 second timeout
+    if (elapsedInPhase > stuckTimeoutMs) {
       handleStuckState();
       return;
     }
@@ -709,6 +725,7 @@ export function useAIPlayer() {
     handleWaitingResolutionPhase,
     setAIState,
     state.balance,
+    state.computerPlayers.length,
     state.phase,
     stopAIImmediate
   ]);
@@ -726,6 +743,11 @@ export function useAIPlayer() {
       dispatch({ type: 'SET_MESSAGE', message: t('ai:status.insufficientBalance') });
       return;
     }
+
+    // The AI plays the player's hand, so it needs the player at the table
+    if (!state.playerSeated) {
+      dispatch({ type: 'SIT_IN' });
+    }
     logAIState('Starting AI');
     setAIState(prev => ({
       ...prev,
@@ -738,7 +760,7 @@ export function useAIPlayer() {
       stuckDetected: false,
       errorMessage: null,
     }));
-  }, [dispatch, logAIState, setAIState, state.balance, state.phase, t]);
+  }, [dispatch, logAIState, setAIState, state.balance, state.phase, state.playerSeated, t]);
 
   const pauseAI = useCallback(() => {
     logAIState('Pausing AI');

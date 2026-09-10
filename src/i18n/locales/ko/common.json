@@ -9,5 +9,16 @@
   "hide": "Hide",
   "dealCards": "Deal Cards",
   "clearBet": "Clear Bet",
-  "dealer": "Dealer"
+  "dealer": "Dealer",
+  "changeTable": "테이블 변경",
+  "otherPlayers": "다른 플레이어",
+  "seatLabel": "자리 {{seat}}",
+  "waitingForDeal": "대기 중",
+  "sitIn": "테이블 참가",
+  "sitOut": "관전",
+  "yourSeat": "내 자리",
+  "seatPosition": "내 위치",
+  "dealObserveRound": "카드 배분 (관전)",
+  "seatPositionHint": "앞에 {{before}}명, 뒤에 {{after}}명",
+  "playerSpots": "베팅 자리"
 }

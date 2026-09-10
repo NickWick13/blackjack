@@ -3,7 +3,7 @@
  * These compute values on-demand instead of storing in state
  */
 
-import { GameState } from '../types/game.types';
+import { ComputerPlayer, GameState } from '../types/game.types';
 import { StrategySet } from '../types/strategy.types';
 import { SYSTEM_STRATEGY_MAP } from '../constants/systemStrategyPairs';
 
@@ -72,4 +72,95 @@ export function getEffectiveCount(state: GameState): number {
 
   // Unbalanced systems (KO): Use RC directly
   return state.runningCount;
+}
+
+/**
+ * One position at the table, in the order the dealer deals and players act.
+ */
+export type TableSeat =
+  | { kind: 'player'; spot: number }
+  | { kind: 'computer'; index: number };
+
+/**
+ * Every position at the table in deal order.
+ *
+ * The player is inserted at `playerSeatIndex`; when sitting out they are simply
+ * absent and the other seats close ranks.
+ */
+export function getSeatOrder(state: GameState): TableSeat[] {
+  const seats: TableSeat[] = state.computerPlayers.map((_, index) => ({
+    kind: 'computer' as const,
+    index,
+  }));
+
+  if (state.playerSeated) {
+    // The player's spots are consecutive boxes, so they go in as one block
+    const spots: TableSeat[] = Array.from({ length: state.playerSpots }, (_, spot) => ({
+      kind: 'player' as const,
+      spot,
+    }));
+    seats.splice(clampSeatIndex(state.playerSeatIndex, state.computerPlayers.length), 0, ...spots);
+  }
+
+  return seats;
+}
+
+/** Keep a seat position inside the table */
+export function clampSeatIndex(index: number, computerPlayerCount: number): number {
+  return Math.max(0, Math.min(index, computerPlayerCount));
+}
+
+/**
+ * Computer seats that act before the player.
+ * Their cards are face up before the player has to decide - sitting at third
+ * base means seeing more of the round than sitting at first base.
+ */
+export function getComputerSeatsBeforePlayer(state: GameState): number[] {
+  if (!state.playerSeated) return [];
+  const position = clampSeatIndex(state.playerSeatIndex, state.computerPlayers.length);
+  return state.computerPlayers.map((_, index) => index).slice(0, position);
+}
+
+/** Computer seats that act after the player (all of them while sitting out) */
+export function getComputerSeatsAfterPlayer(state: GameState): number[] {
+  if (!state.playerSeated) return state.computerPlayers.map((_, index) => index);
+  const position = clampSeatIndex(state.playerSeatIndex, state.computerPlayers.length);
+  return state.computerPlayers.map((_, index) => index).slice(position);
+}
+
+/** True while any of the given seats still has a hand waiting to be played */
+export function hasPendingSeats(players: ComputerPlayer[], seatIndexes: number[]): boolean {
+  return seatIndexes.some(index =>
+    players[index]?.hands.some(hand => hand.status === 'active')
+  );
+}
+
+/**
+ * True while the insurance decision is still open.
+ *
+ * Insurance is offered to the player before anyone acts, so the seats sitting
+ * before the player wait for it too.
+ */
+export function isInsuranceDecisionPending(state: GameState): boolean {
+  return (
+    state.phase === 'player_turn' &&
+    state.playerSeated &&
+    state.dealerHand[0]?.rank === 'A' &&
+    state.rules.insuranceAllowed &&
+    state.insuranceBet === 0 &&
+    // Before any action on any spot: every hand is still two cards, untouched
+    state.hands.length > 0 &&
+    state.hands.every(hand => hand.cards.length === 2 && !hand.split) &&
+    state.hands.some(hand => hand.status !== 'blackjack')
+  );
+}
+
+/** Total staked across the player's spots this round (before doubling) */
+export function getTotalBet(state: GameState): number {
+  if (state.hands.length > 0) {
+    return state.hands
+      .filter(hand => !hand.split)
+      .reduce((sum, hand) => sum + (hand.doubled ? hand.bet / 2 : hand.bet), 0);
+  }
+  return state.currentBet * state.playerSpots;
 }

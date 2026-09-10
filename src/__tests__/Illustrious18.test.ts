@@ -105,6 +105,7 @@ describe('Illustrious 18', () => {
     it('should stand on 12 vs 3 at TC +2 (I18 #7)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('2')],
         value: 12,
         bet: 10,
@@ -142,6 +143,7 @@ describe('Illustrious 18', () => {
     it('should stand on 12 vs 2 at TC +3 (I18 #8)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('2')],
         value: 12,
         bet: 10,
@@ -162,6 +164,7 @@ describe('Illustrious 18', () => {
     it('should stand on 16 vs 9 at TC +5 (I18 #13)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('6')],
         value: 16,
         bet: 10,
@@ -184,6 +187,7 @@ describe('Illustrious 18', () => {
     it('should hit 13 vs 2 at TC -1 or lower (I18 #14)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('3')],
         value: 13,
         bet: 10,
@@ -206,6 +210,7 @@ describe('Illustrious 18', () => {
     it('should hit 12 vs 6 at TC -1 or lower (I18 #17)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('2')],
         value: 12,
         bet: 10,
@@ -228,6 +233,7 @@ describe('Illustrious 18', () => {
     it('should double 11 vs A at TC +1 (I18 #9) - Note: already basic strategy in H17', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('5'), createCard('6')],
         value: 11,
         bet: 10,
@@ -247,6 +253,7 @@ describe('Illustrious 18', () => {
     it('should double 10 vs 10 at TC +4 (I18 #6)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('5'), createCard('5')],
         value: 10,
         bet: 10,
@@ -267,6 +274,7 @@ describe('Illustrious 18', () => {
     it('should double 9 vs 2 at TC +1 (I18 #10)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('5'), createCard('4')],
         value: 9,
         bet: 10,
@@ -289,6 +297,7 @@ describe('Illustrious 18', () => {
     it('should surrender 15 vs 10 at TC +4 (I18 #3) - Note: already basic strategy in H17', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('5')],
         value: 15,
         bet: 10,
@@ -309,6 +318,7 @@ describe('Illustrious 18', () => {
     it('should split 10,10 vs 5 at TC +5 (I18 #4)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('K')],  // Both 10-value
         value: 20,
         bet: 10,
@@ -329,6 +339,7 @@ describe('Illustrious 18', () => {
     it('should split 10,10 vs 6 at TC +4 (I18 #5)', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('Q'), createCard('J')],
         value: 20,
         bet: 10,
@@ -351,6 +362,7 @@ describe('Illustrious 18', () => {
     it('should not deviate to double if cannot double', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('5'), createCard('6')],
         value: 11,
         bet: 10,
@@ -378,6 +390,7 @@ describe('Illustrious 18', () => {
     it('should not deviate to split if cannot split', () => {
       const hand = {
         id: '1',
+        spotIndex: 0,
         cards: [createCard('10'), createCard('K')],
         value: 20,
         bet: 10,

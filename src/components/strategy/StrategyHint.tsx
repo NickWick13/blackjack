@@ -39,7 +39,7 @@ export function StrategyHint() {
 
     const canSurrender = state.rules.lateSurrender &&
                          handToEvaluate.cards.length === 2 &&
-                         state.hands.length === 1;
+                         !handToEvaluate.split;
 
 
     // Get basic strategy action

@@ -10,5 +10,16 @@
   "dealCards": "Deal Cards",
   "clearBet": "Clear Bet",
   "dealer": "Dealer",
-  "viewChart": "Balance Chart"
+  "viewChart": "Balance Chart",
+  "changeTable": "Change Table",
+  "otherPlayers": "Other Players",
+  "seatLabel": "Seat {{seat}}",
+  "waitingForDeal": "Waiting",
+  "sitIn": "Join Table",
+  "sitOut": "Watch",
+  "yourSeat": "YOU",
+  "seatPosition": "Your Seat",
+  "dealObserveRound": "Deal (watching)",
+  "seatPositionHint": "{{before}} seat(s) act before you, {{after}} after",
+  "playerSpots": "Your Spots"
 }
