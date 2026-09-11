@@ -40,7 +40,7 @@ export function useGameLogic() {
 
     const dealerCards: Card[] = [];
 
-    // Check if shoe needs reshuffling
+    // Normally shuffled in newRound(); this covers a table set up mid-shoe
     if (shoe.shouldReshuffle()) {
       shoe.reset();
       dispatch({ type: 'SHUFFLE_SHOE' });
@@ -324,9 +324,20 @@ export function useGameLogic() {
     dispatch({ type: 'SET_PLAYER_SPOTS', count });
   }, [dispatch]);
 
+  /**
+   * Clear the table for the next round. A shoe past the cut card is shuffled
+   * here, between rounds, so the next bet is sized on the new shoe's count -
+   * shuffling at the deal would let a bet sized on the old count go down on a
+   * neutral shoe once every shoe.
+   */
   const newRound = useCallback(() => {
     dispatch({ type: 'COMPLETE_ROUND' });
-  }, [dispatch]);
+    if (shoe.shouldReshuffle()) {
+      shoe.reset();
+      dispatch({ type: 'SHUFFLE_SHOE' });
+      dispatch({ type: 'RESET_COUNT' });
+    }
+  }, [dispatch, shoe]);
 
   return {
     dealCards,

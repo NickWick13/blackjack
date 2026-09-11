@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * Robust interval hook with guaranteed cleanup
@@ -17,8 +17,10 @@ export function useInterval(
   const savedCallback = useRef(callback);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Update callback ref on every render (avoids stale closures)
-  useEffect(() => {
+  // Update callback ref in the commit itself, not in a passive effect: a
+  // passive effect runs in a later task, and a timer that is already due can
+  // slip in ahead of it and run the previous render's callback
+  useLayoutEffect(() => {
     savedCallback.current = callback;
   }, [callback]);
 

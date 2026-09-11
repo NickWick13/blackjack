@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../context/GameContext';
+import { GameState } from '../types/game.types';
 import { useGameLogic } from './useGameLogic';
 import { AIPlayer, AIDecision } from '../lib/ai/AIPlayer';
 import { StrategyResolver } from '../lib/strategy/StrategyResolver';
@@ -75,6 +76,21 @@ export function useAIPlayer() {
 
   // State ref for synchronous access in recovery functions
   const aiStateRef = useRef<AIState | null>(null);
+
+  /**
+   * The game state the last dispatching tick was looking at.
+   *
+   * The polling loop runs off a timer, and React commits a dispatch in a
+   * separate task. When a render takes longer than the interval - a slow
+   * machine on the fastest setting, a background tab - the next tick can fire
+   * with the previous render's closure and the previous render's state, and
+   * would dispatch the same action again: a second hit on a hand that has
+   * already taken one, insurance bought twice, a round dealt twice. Acting on
+   * the same snapshot twice is never right, so such a tick is skipped. The
+   * time bound keeps a no-op dispatch (reducer returned the same object, so
+   * no re-render) from freezing the loop.
+   */
+  const actedOnRef = useRef<{ state: GameState; at: number } | null>(null);
 
   const [aiState, setAIStateInternal] = useState<AIState>({
     isEnabled: false,
@@ -158,6 +174,18 @@ export function useAIPlayer() {
     }));
   }, [logAIState, setAIState, state.phase]);
 
+  const isStaleTick = useCallback((): boolean => {
+    const acted = actedOnRef.current;
+    if (!acted || acted.state !== state) return false;
+    if (Date.now() - acted.at > 2000) return false;
+    if (DEBUG_AI) console.warn('[AI] tick fired before the last dispatch committed - skipped');
+    return true;
+  }, [state]);
+
+  const markActed = useCallback(() => {
+    actedOnRef.current = { state, at: Date.now() };
+  }, [state]);
+
   // Update statistics
   const updateStatistics = useCallback((type: 'bet' | 'round' | 'decision', value?: number) => {
     setAIState(prev => {
@@ -170,7 +198,7 @@ export function useAIPlayer() {
         newStats.avgBetSize = (totalBets + value) / newStats.roundsPlayed;
 
         // Debug log
-        if (import.meta.env.DEV) {
+        if (DEBUG_AI) {
           console.log('[AI Stats] Updated bet stats:', {
             type,
             value,
@@ -454,6 +482,8 @@ export function useAIPlayer() {
   ]);
 
   const handlePlacingBetPhase = useCallback(() => {
+    if (isStaleTick()) return;
+    markActed();
     if (handleTableDecisions()) return;
 
     // Watching this round: no bet, the other seats play it out
@@ -508,7 +538,9 @@ export function useAIPlayer() {
     dispatch,
     effectiveCount,
     handleTableDecisions,
+    isStaleTick,
     logAIState,
+    markActed,
     setAIState,
     state.balance,
     state.playerSeated,
@@ -527,12 +559,14 @@ export function useAIPlayer() {
       return;
     }
 
+    if (isStaleTick()) return;
+    markActed();
     gameLogic.dealCards();
     updateStatistics('round');
 
     logAIState('Dealt cards');
     transitionToPhase('waiting_deal_complete');
-  }, [gameLogic, logAIState, state.currentBet, state.playerSeated, transitionToPhase, updateStatistics]);
+  }, [gameLogic, isStaleTick, logAIState, markActed, state.currentBet, state.playerSeated, transitionToPhase, updateStatistics]);
 
   const handleWaitingDealCompletePhase = useCallback(() => {
     // Check if dealer has Ace and insurance is offered
@@ -604,11 +638,13 @@ export function useAIPlayer() {
   }, [aiPlayer, dispatch, effectiveCount, logAIState, setAIState, state]);
 
   const handleInsuranceDecisionPhase = useCallback(() => {
+    if (isStaleTick()) return;
+    markActed();
     decideInsurance();
 
     // Continue to next phase (player turn will start)
     transitionToPhase('deciding_action');
-  }, [decideInsurance, transitionToPhase]);
+  }, [decideInsurance, isStaleTick, markActed, transitionToPhase]);
 
   const handleDecidingActionPhase = useCallback(() => {
     // DEFENSIVE VALIDATION
@@ -643,10 +679,13 @@ export function useAIPlayer() {
       return;
     }
 
+    if (isStaleTick()) return;
+
     // Insurance comes first, before anything else at the table. It has to: the
     // seats sitting before the player wait for the insurance decision, so
     // waiting for them here instead would deadlock the round.
     if (isInsurancePending()) {
+      markActed();
       decideInsurance();
       return;
     }
@@ -700,6 +739,7 @@ export function useAIPlayer() {
 
     // Execute action
     logAIState(`Executing ${decision.action}`);
+    markActed();
     switch (decision.action) {
       case 'hit':
         gameLogic.hit();
@@ -720,7 +760,7 @@ export function useAIPlayer() {
 
     updateStatistics('decision');
     // Stay in same phase - will check again next iteration
-  }, [aiPlayer, decideInsurance, effectiveCount, gameLogic, isInsurancePending, logAIState, setAIState, state, updateStatistics]);
+  }, [aiPlayer, decideInsurance, effectiveCount, gameLogic, isInsurancePending, isStaleTick, logAIState, markActed, setAIState, state, updateStatistics]);
 
   const handleWaitingDealerPhase = useCallback(() => {
     if (state.phase === 'resolution') {
@@ -788,11 +828,13 @@ export function useAIPlayer() {
       currentDecision: { action: 'deal', reasoning: t('ai:status.startingNextRound') }
     }));
 
+    if (isStaleTick()) return;
+    markActed();
     gameLogic.newRound();
     logAIState('Started new round');
 
     // Will transition to 'waiting_bet' when phase changes to 'betting'
-  }, [gameLogic, logAIState, setAIState, t]);
+  }, [gameLogic, isStaleTick, logAIState, markActed, setAIState, t]);
 
   // Handle game phase transitions
   const handlePhaseTransition = useCallback((newGamePhase: string) => {
