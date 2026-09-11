@@ -21,6 +21,7 @@ interface PersistedGameData {
   statistics: GameState['statistics'];
   countingSystem: CountingSystem;
   balanceHistory: BalanceHistory; // Balance history tracking
+  gameSpeed?: number; // Table pace in ms
   selectedPreset?: 'vegas' | 'single' | 'atlantic' | 'custom'; // Rule preset selection
   lastSaved: string; // ISO timestamp
   version: string; // App version for migration
@@ -40,6 +41,7 @@ export function saveGameState(state: GameState): void {
       statistics: state.statistics,
       countingSystem: state.countingSystem,
       balanceHistory: state.balanceHistory,
+      gameSpeed: state.gameSpeed,
       selectedPreset: existingData?.selectedPreset, // Preserve existing selectedPreset
       lastSaved: new Date().toISOString(),
       version: '1.0.0',

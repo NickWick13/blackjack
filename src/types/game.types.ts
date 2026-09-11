@@ -234,6 +234,12 @@ export interface GameState {
    */
   playerSeatIndex: number;
 
+  /**
+   * Pace of the table in milliseconds. Drives the dealer's card delay, the
+   * other seats' turns and the AI player's polling interval alike.
+   */
+  gameSpeed: number;
+
   // Dealer state
   dealerHand: Card[];
   dealerValue: number;

@@ -49,6 +49,7 @@ export type GameAction =
   | { type: 'SIT_OUT' }
   | { type: 'SET_PLAYER_SEAT_INDEX'; index: number }
   | { type: 'SET_PLAYER_SPOTS'; count: number }
+  | { type: 'SET_GAME_SPEED'; speed: number }
   | {
       type: 'PLAY_COMPUTER_HANDS';
       playerIndex: number;

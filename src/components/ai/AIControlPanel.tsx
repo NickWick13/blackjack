@@ -117,7 +117,7 @@ export function AIControlPanel() {
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px' }}>
           <span style={{ color: '#94a3b8' }}>{t('gameSpeed')}:</span>
           <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>
-            {aiState.speed < 50 ? t('veryFast') : aiState.speed > 2000 ? t('slow') : aiState.speed > 500 ? t('fast') : t('veryFast')} ({aiState.speed}ms)
+            {state.gameSpeed < 50 ? t('veryFast') : state.gameSpeed > 2000 ? t('slow') : state.gameSpeed > 500 ? t('fast') : t('veryFast')} ({state.gameSpeed}ms)
           </span>
         </div>
         <input
@@ -125,7 +125,7 @@ export function AIControlPanel() {
           min="0"
           max="9"
           step="1"
-          value={speedToPosition(aiState.speed)}
+          value={speedToPosition(state.gameSpeed)}
           onChange={(e) => setSpeed(positionToSpeed(Number(e.target.value)))}
           style={{
             width: '100%',

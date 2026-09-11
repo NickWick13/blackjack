@@ -37,7 +37,6 @@ type AIPhase =
 interface AIState {
   isEnabled: boolean;
   isPlaying: boolean;
-  speed: number;
   /** Watch from behind the table and only sit in when the count is worth it */
   backCounting: boolean;
   /** Cover extra betting spots when the count is high */
@@ -80,7 +79,6 @@ export function useAIPlayer() {
   const [aiState, setAIStateInternal] = useState<AIState>({
     isEnabled: false,
     isPlaying: false,
-    speed: 500,
     backCounting: true,
     spreadSpots: true,
     kellyFraction: DEFAULT_KELLY_FRACTION,
@@ -759,8 +757,8 @@ export function useAIPlayer() {
   }, [aiState.currentDecision, gameLogic, logAIState, setAIState, state.hands, state.phase, t, transitionToPhase]);
 
   const handleWaitingResolutionPhase = useCallback(() => {
-    // Use AI speed for resolution wait time (minimum 10ms for very fast play)
-    const waitTime = Math.max(aiState.speed, 10);
+    // Use game speed for resolution wait time (minimum 10ms for very fast play)
+    const waitTime = Math.max(state.gameSpeed, 10);
     const elapsed = Date.now() - aiState.phaseEnterTime;
 
     if (elapsed < waitTime) {
@@ -782,7 +780,7 @@ export function useAIPlayer() {
     // Wait complete - start next round
     logAIState('Resolution wait complete');
     transitionToPhase('starting_next_round');
-  }, [aiState.currentDecision, aiState.phaseEnterTime, aiState.speed, logAIState, setAIState, t, transitionToPhase]);
+  }, [aiState.currentDecision, aiState.phaseEnterTime, state.gameSpeed, logAIState, setAIState, t, transitionToPhase]);
 
   const handleStartingNextRoundPhase = useCallback(() => {
     setAIState(prev => ({
@@ -838,9 +836,11 @@ export function useAIPlayer() {
     }
 
     // STUCK DETECTION
-    // Every computer seat plays between the player's last action and the
-    // dealer's turn, so the budget grows with the number of seats at the table.
-    const stuckTimeoutMs = 10000 + state.computerPlayers.length * 2000;
+    // The dealer and every computer seat are paced by the game speed, so the
+    // budget has to grow with it: one card delay per seat, and up to six for
+    // the dealer (reveal plus a long draw), on top of a fixed grace period.
+    const pacedSteps = 6 + state.computerPlayers.length;
+    const stuckTimeoutMs = 10000 + pacedSteps * Math.max(50, state.gameSpeed);
     const elapsedInPhase = Date.now() - aiState.phaseEnterTime;
     if (elapsedInPhase > stuckTimeoutMs) {
       handleStuckState();
@@ -925,7 +925,7 @@ export function useAIPlayer() {
   // Use interval instead of setTimeout
   useInterval(
     executeNextAction,
-    Math.max(aiState.speed, 50), // Enforce minimum speed
+    Math.max(state.gameSpeed, 50), // Enforce minimum speed
     aiState.isEnabled && aiState.isPlaying
   );
 
@@ -975,23 +975,12 @@ export function useAIPlayer() {
       stuckDetected: false,
       errorMessage: null,
     }));
-    // Clear dealer speed from localStorage when AI stops
-    try {
-      localStorage.removeItem('ai_dealer_speed');
-    } catch (error) {
-      console.error('[AIPlayer] Failed to remove dealer speed:', error);
-    }
   }, [logAIState, setAIState]);
 
+  // The pace is table state, so the dealer and the other seats follow it too
   const setSpeed = useCallback((speed: number) => {
-    setAIState(prev => ({ ...prev, speed }));
-    // Save speed to localStorage so dealer can use it
-    try {
-      localStorage.setItem('ai_dealer_speed', String(speed));
-    } catch (error) {
-      console.error('[AIPlayer] Failed to save dealer speed:', error);
-    }
-  }, [setAIState]);
+    dispatch({ type: 'SET_GAME_SPEED', speed });
+  }, [dispatch]);
 
   const setBackCounting = useCallback((backCounting: boolean) => {
     setAIState(prev => ({ ...prev, backCounting }));

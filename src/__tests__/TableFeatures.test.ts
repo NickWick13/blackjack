@@ -9,7 +9,7 @@ import { AIPlayer } from '../lib/ai/AIPlayer';
 import { BasicStrategy } from '../lib/strategy/BasicStrategy';
 import { StrategyResolver } from '../lib/strategy/StrategyResolver';
 import { SYSTEM_STRATEGY_MAP } from '../constants/systemStrategyPairs';
-import { MAX_COMPUTER_PLAYERS, MAX_PLAYER_SPOTS } from '../constants/gameDefaults';
+import { MAX_COMPUTER_PLAYERS, MAX_PLAYER_SPOTS, DEFAULT_GAME_SPEED } from '../constants/gameDefaults';
 import {
   getSeatOrder,
   getComputerSeatsBeforePlayer,
@@ -512,5 +512,26 @@ describe('AI spot spreading', () => {
     expect(ai.calculateSpots(3, zen)).toBe(1); // TC +3 on Zen is only Hi-Lo +1.5
     expect(ai.calculateSpots(6, zen)).toBe(2);
     expect(ai.calculateSpots(8, zen)).toBe(3);
+  });
+});
+
+describe('Game speed', () => {
+  it('is table state, so it can change mid-round and never drops below 10ms', () => {
+    let state = createInitialState();
+    expect(state.gameSpeed).toBe(DEFAULT_GAME_SPEED);
+
+    state = gameReducer(state, { type: 'PLACE_BET', amount: 100 });
+    state = gameReducer(state, {
+      type: 'DEAL_INITIAL_CARDS',
+      playerCards: [[card('10'), card('7', 'hearts')]],
+      dealerCards: [card('9'), card('4', 'clubs')],
+    });
+    expect(state.phase).toBe('player_turn');
+
+    state = gameReducer(state, { type: 'SET_GAME_SPEED', speed: 2000 });
+    expect(state.gameSpeed).toBe(2000);
+
+    state = gameReducer(state, { type: 'SET_GAME_SPEED', speed: 0 });
+    expect(state.gameSpeed).toBe(10);
   });
 });

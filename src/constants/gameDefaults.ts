@@ -54,6 +54,13 @@ export const ATLANTIC_CITY_RULES: GameRules = {
 export const DEFAULT_STARTING_BALANCE = 25000;
 
 /**
+ * Pace of the table in milliseconds: how long the dealer and the other seats
+ * wait between cards, and how often the AI player acts. One value drives all
+ * of them so the whole round speeds up or slows down together.
+ */
+export const DEFAULT_GAME_SPEED = 500;
+
+/**
  * Most computer-controlled seats that can share the table.
  * More seats burn through the shoe faster, which is the point: the count moves
  * quicker and fewer rounds fit before the shuffle, exactly as at a full table.

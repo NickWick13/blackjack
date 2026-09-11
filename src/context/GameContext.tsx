@@ -33,6 +33,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         },
         countingSystem: savedData.countingSystem,
         balanceHistory: savedData.balanceHistory,
+        gameSpeed: savedData.gameSpeed ?? initial.gameSpeed,
       };
     }
     return initial;
@@ -62,7 +63,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }, 500); // 500ms debounce
 
     return () => clearTimeout(timeoutId);
-  }, [state.balance, state.rules, state.statistics, state.countingSystem, state.balanceHistory]);
+  }, [state.balance, state.rules, state.statistics, state.countingSystem, state.balanceHistory, state.gameSpeed]);
 
   const value = useMemo(
     () => ({ state, dispatch, shoe, dealerAI, strategy }),

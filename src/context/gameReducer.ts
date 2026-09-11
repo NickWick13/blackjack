@@ -6,6 +6,7 @@ import {
   VEGAS_STRIP_RULES,
   HI_LO,
   DEFAULT_STARTING_BALANCE,
+  DEFAULT_GAME_SPEED,
   MAX_COMPUTER_PLAYERS,
   MAX_PLAYER_SPOTS,
 } from '../constants/gameDefaults';
@@ -65,6 +66,7 @@ export function createInitialState(): GameState {
     playerSeated: true,
     playerSpots: 1,
     playerSeatIndex: 0,
+    gameSpeed: DEFAULT_GAME_SPEED,
     dealerHand: [],
     dealerValue: 0,
     dealerHoleCardHidden: false,
@@ -622,6 +624,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         playerSpots: Math.max(1, Math.min(action.count, MAX_PLAYER_SPOTS)),
       };
+
+    // Allowed mid-round: the next timer picks the new pace up
+    case 'SET_GAME_SPEED':
+      return { ...state, gameSpeed: Math.max(10, action.speed) };
 
     case 'SET_PLAYER_SEAT_INDEX':
       if (state.phase !== 'betting' && state.phase !== 'resolution') return state;

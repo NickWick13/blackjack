@@ -13,20 +13,10 @@ import {
 export function useGameLogic() {
   const { state, dispatch, shoe, dealerAI, strategy } = useGame();
 
-  // Check localStorage for AI speed (set by AIControlPanel)
-  const getAISpeed = () => {
-    try {
-      const speed = localStorage.getItem('ai_dealer_speed');
-      return speed ? parseInt(speed, 10) : null;
-    } catch {
-      return null;
-    }
-  };
-
-  // Use AI speed for dealer delays, or default to 500ms for manual play
-  const aiSpeed = getAISpeed();
-  const cardDelay = aiSpeed !== null ? Math.max(50, aiSpeed) : 500;
-  const resolveDelay = aiSpeed !== null ? Math.max(50, Math.floor(aiSpeed * 0.6)) : 300;
+  // One pace for the whole table - the dealer, the other seats and the AI
+  // player all follow state.gameSpeed, whether or not the AI is running
+  const cardDelay = Math.max(50, state.gameSpeed);
+  const resolveDelay = Math.max(50, Math.floor(state.gameSpeed * 0.6));
 
   const dealCards = useCallback(() => {
     // Sitting out is a valid way to start a round - the other seats play it and
@@ -171,8 +161,8 @@ export function useGameLogic() {
    */
   const playComputerSeats = useCallback(
     (seatIndexes: number[], dealerUpCard: Card, onDone: (anyStanding: boolean) => void) => {
-      // Paced, but never as slow as the dealer: these seats are background actors
-      const seatDelay = Math.min(cardDelay, 350);
+      // Each seat's whole turn lands at once, so give it a full card delay
+      const seatDelay = cardDelay;
       let anyStanding = false;
 
       const next = (position: number): void => {
