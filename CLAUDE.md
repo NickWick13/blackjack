@@ -102,11 +102,33 @@ type AIPhase =
    - New approach: Polling state machine + explicit transitions
    - Result: Reliable continuous play tested to 50+ rounds
 
+5. **Never act twice on one snapshot** (`actedOnRef` / `isStaleTick`)
+   - The interval can fire before React has committed the previous tick's
+     dispatch (a render slower than the interval). That tick runs the previous
+     render's closure and would repeat its action - a second hit, insurance
+     bought twice, a round dealt twice. Every dispatching phase handler checks
+     `isStaleTick()` first and calls `markActed()` before dispatching.
+   - `useInterval` refreshes its callback in `useLayoutEffect`, not
+     `useEffect`, for the same reason.
+
+6. **The browser plays the same game as the engine**
+   ([FrontendParity.test.tsx](src/__tests__/FrontendParity.test.tsx))
+   - Renders the real `GameProvider` + `GameBoard` + `AIControlPanel`, presses
+     play, and drives it with fake timers from a seeded shuffle; a headless
+     twin ([helpers/frontendTwin.ts](src/__tests__/helpers/frontendTwin.ts))
+     follows the hook's decision path from the same seed. They must agree on
+     every round's bet, balance, running count and statistics.
+   - Any change to the AI's decision order (table decisions, bet, deal,
+     insurance, seats, actions, dealer) has to be made in both places, and the
+     test says so when they drift. The twin is also the fast stand-in for
+     long measurements of exactly what the browser plays.
+
 **When Modifying AI Logic**:
 - Always use `useCallback` for phase handlers
 - Never use setTimeout directly - extend state machine instead
 - Test extensively with fast speed (50ms) to catch timing issues
 - Check `state.activeHandIndex` bounds before accessing `state.hands[index]`
+- Keep the headless twin in step (see 6 above)
 
 ### 2. Card Counting Implementation
 
@@ -165,6 +187,213 @@ getOptimalAction(
 ```
 
 **Never** pass just rank strings - always pass full Card objects.
+
+### 3.5 Rules the engine enforces (do not regress these)
+
+These invariants were all broken at some point and each one cost the player real
+expected value. They are covered by tests in `src/__tests__/`:
+
+**Dealer peek** ([gameReducer.ts](src/context/gameReducer.ts) `DEAL_INITIAL_CARDS`)
+The dealer checks the hole card before the player acts. With a ten up the round
+ends immediately; with an Ace up the insurance decision happens first and the
+peek follows it. Without the peek the player can double or split into a dealt
+blackjack and lose that extra money - a European no-hole-card rule the strategy
+tables here are not written for.
+
+**Strategy deviations are hand-shape aware** ([StrategyResolver.ts](src/lib/strategy/StrategyResolver.ts))
+Deviation keys encode the shape: `"16"` is a hard total, `"A8"` is soft 19,
+`"10,10"` is a pair. A hard index play must never be applied to a soft hand of
+the same total - surrendering a soft 16 (A,5) because of the hard 16 vs 10 index
+is a large, frequent error.
+
+**Deviation direction is explicit, never inferred from the sign**
+Every `StrategyDeviation` carries `direction: 'gte' | 'lte'`. "Hit 12 vs 4 at
+TC <= 0" and "stand 16 vs 10 at RC >= -4" are both real index plays whose
+direction disagrees with the sign of their threshold.
+
+**Money is exact** ([PayoutCalculator.ts](src/lib/rules/PayoutCalculator.ts))
+A $25 blackjack pays $37.50, not $37. Payouts are rounded to whole cents only to
+keep float noise out of the balance; use `formatMoney()` for display.
+
+**Insurance is settled** (`RESOLVE_HANDS`)
+It costs exactly half the bet, pays 2:1, and counts toward `totalWagered` /
+`totalWon`. The AI's insurance decision lives in `handleDecidingActionPhase`,
+which is the phase the AI actually reaches.
+
+**Surrender ends one hand** (`SURRENDER`)
+It is not offered after a split, and it does not jump to the dealer while other
+split hands are still unplayed. Use `advanceHands()` after anything that
+finishes a hand.
+
+**Split aces get one card** (`SPLIT_CARDS`) unless `rules.canHitSplitAces`.
+
+**Counting systems must balance** ([countingSystems.ts](src/constants/countingSystems.ts))
+A system flagged `isBalanced` must sum to 0 over a full deck, otherwise the true
+count drifts upward as the shoe is dealt and the AI bets the maximum on neutral
+shoes. Unbalanced systems (KO) declare `tagSumPerDeck` and start each shoe at
+`getInitialRunningCount()`, not 0. Bet ramps are per-system (`betThresholds`):
+a level-2 count runs on roughly twice the Hi-Lo scale.
+
+### 3.6 Table features
+
+**Shuffle between rounds** (`useGameLogic.newRound()`)
+A shoe past the cut card is shuffled when the table is cleared, before the
+next bet, so the bet is sized on the new shoe's count. `dealCards()` keeps a
+fallback check for a table set up mid-shoe. Shuffling at the deal let a bet
+sized on the old shoe's count go down on a neutral shoe once every shoe.
+
+**Change table** ([TableControls.tsx](src/components/game/TableControls.tsx) ->
+`useGameLogic.changeTable()` -> `CHANGE_TABLE`)
+Walks away from the current shoe: the deck is reshuffled, the running count goes
+back to `getInitialRunningCount()` and the table is cleared. Balance and
+statistics carry over. Only available between rounds.
+
+**Computer-controlled seats** ([ComputerPlayer.ts](src/lib/ai/ComputerPlayer.ts))
+Up to `MAX_COMPUTER_PLAYERS` other seats can share the table. They play textbook
+basic strategy - no counting, no index plays - and hold no chips, so a "double"
+is simply one more card. They exist to consume the shoe the way a real table
+would: more seats means a faster moving count and fewer rounds before the
+shuffle.
+
+- Cards are dealt in seat order, two passes: human, each seat, then the dealer.
+- Each seat plays its whole turn in one `PLAY_COMPUTER_HANDS` dispatch, after
+  the human acts and before the dealer reveals - it has no decisions anyone
+  waits on. Every card it drew is reported so the running count stays exact.
+- Seats can only be added or removed between rounds.
+- They are skipped entirely when the peek found a dealer blackjack.
+
+**Bankroll management** ([BankrollManager.ts](src/lib/ai/BankrollManager.ts))
+Bets are a fraction of the *live* bankroll, not a fixed unit, so a losing run
+shrinks them instead of marching the bankroll into the ground. The constants
+were measured from this engine over 5,000,000 flat-bet betting rounds per system
+(25-40M rounds dealt) - and the bankroll grid over 60M rounds per system through
+the headless twin - not taken from a book:
+
+```
+variance  = 1.311 per unit staked per round
+correlation between the player's own spots = 0.363
+advantage: each system carries its own measured line in `edgeModel`
+```
+
+Each counting system gets its **own** advantage line, fitted over the counts it
+actually bets into (`count >= betThresholds[1]`). Two earlier versions of this
+were wrong, and both showed up only when checked back against measurement:
+
+- fitting over the whole count range - it overstated Hi-Lo by a third, because
+  clamping the extreme buckets rotated the line;
+- deriving the other systems from the Hi-Lo line through their `betThresholds` -
+  it over-bet KO by 26%, since a running count does not scale like a true count.
+
+**Sample size for ranking systems.** 700k dealt rounds per system (~100k
+betting rounds) gives the betting-range edge a standard error of ~0.35%, and
+Kelly turns that into a 3x spread in simulated median bankroll: nine independent
+700k measurements of CAC2 ranged from $32k to $101k in the same grid cell. The
+"seed SD" of a resampling grid does not see this - every seed resamples the same
+measurement. Rank systems only on >= 5,000,000 betting rounds (s.e. ~0.05%),
+and report the measurement band (edge line shifted by +/-1 s.e., re-simulated)
+next to any median. The README's "先講一個教訓" section records the episode.
+
+**Measure the bankroll grid with the twin, not a flat single-box run.** The
+count path of real play (three boxes when the count is good, sitting out when
+it is not, leaving dead shoes) is not the single-box path: Hi-Lo bets on 20% of
+rounds with one box and 11% with the spread's three, because three boxes burn
+a good shoe a third faster. `playHeadless(seed, rounds, { measure })` plays
+exactly what the browser plays at a flat bet and records count, boxes and result
+per round; the grid resamples from that. Store the count the bet was sized on
+at one decimal - rounding it to integers pushed half the rounds across the
+spread's integer thresholds and overstated the average stake by 10-15%.
+Validate any resampling change against a few hundred full `playHeadless`
+sessions before trusting it.
+`computerSeats: 0` is the "alone at the table" scenario: no watching, every
+round is bet, flat play is -0.03% to -0.16% per box for every system - the
+README's 情境二 section has the grid and the comparison.
+
+`ruleEdgeShift` moves the whole line by the difference in house edge when the
+rules in play are not the ones the models were measured on (6 decks, S17, DAS,
+late surrender, 3:2).
+
+Kelly then gives `f* = advantage / [variance x (1 + (spots-1) x rho)]`, staked at
+`kellyFraction` of full (default one half). Measured over 20,000 rounds from
+$25,000: the old flat-unit spread went broke 5.7% of the time and halved 25% of
+the time; half Kelly with back-counting reaches the same median bankroll with
+ruin at essentially zero. Recovery is the other half of the story - a bankroll
+that halves needs a median 16,000 rounds to climb back, and below about $16,000
+the $25 table minimum forces over-betting, which is what makes deep holes hard
+to climb out of.
+
+Never reintroduce a fixed bet unit, and never size several spots at the same
+fraction as one - correlated hands multiply risk faster than they multiply EV.
+
+**AI table strategy** ([useAIPlayer.ts](src/hooks/useAIPlayer.ts) `handleTableDecisions`)
+Before betting, the AI decides where to be, in this order: leave a shoe it cannot
+play, step out of an unfavourable one, adjust how many spots to cover, then bet.
+Each decision dispatches and returns, letting the polling loop re-evaluate on the
+next tick.
+
+- **Bet layout** (`getSpreadBet` in [BankrollManager.ts](src/lib/ai/BankrollManager.ts),
+  memoised as `plannedBet`): the classic 1-2-4-8-12 spread over the system's
+  `betThresholds`, **laid out spots first** - money goes onto as many boxes as
+  can each carry a whole unit (up to `MAX_PLAYER_SPOTS`), and only then do the
+  chips per box go up. Kelly still caps the total for that many boxes, so the
+  spread never stakes more than Kelly allows and the spot-correlation term is
+  already inside that cap - do not re-apply a per-spot factor. The unit is
+  pinned to Kelly at the entry count (`anchor: 'entry'`, default) and moves
+  with the bankroll; `anchor: 'top'` pins twelve units to the Kelly total at
+  the top threshold instead (measured on FELT, 50k rounds from $25k: median
+  $40k entry-anchored vs $49k top-anchored, 5th percentile $24k vs $23k; pure
+  Kelly in the README grid was $70k with a $19k 5th percentile). The spot
+  count and the chips come from one plan: `handleTableDecisions` opens the
+  boxes, `handlePlacingBetPhase` pays for them.
+- **Back-counting**: sits out below `betThresholds[1]` and sits back in at or
+  above it - Hi-Lo true count +2. Sweeping the entry count (10,000 sessions of
+  20,000 rounds) shows a *flat* optimum from break-even up to about +2, then a
+  steady decline: +1 and +2 are within 1% of each other on median bankroll, +4
+  gives up 4%, +6 gives up 22%. +2 is taken because within that flat region it
+  has the better downside (worst case $5,788 against $4,413, and half the table
+  time) for the same growth.
+  It needs at least one computer seat, otherwise no cards come out while
+  watching, and it needs `rules.midShoeEntry`, otherwise there is no way back in.
+- **Dead shoe** ([ShoeAnalysis.ts](src/lib/ai/ShoeAnalysis.ts)): change tables
+  when `getMaxAchievableTrueCount()` - a hard ceiling over the actual unseen
+  composition, dealing the best cards first - falls below the entry count.
+  A ceiling, not a forecast: the true count is a martingale, so "it probably
+  will not improve" is never a reason to leave, only "it cannot".
+  `isShoeDead` must never fire on a fresh shoe or the AI changes tables forever.
+
+**Sitting out (back-counting)** (`SIT_IN` / `SIT_OUT`)
+The player can stand behind the table and watch - only where
+`rules.midShoeEntry` allows it. A table that bars mid-shoe entry offers no
+watching at all (`canLeaveTable()`, `SIT_OUT` refuses with `noWatchingHere`,
+`SET_RULES` seats a watching player): there would be no way back in, so the
+player is either in the game or at another table. `DEAL_INITIAL_CARDS` with an
+empty `playerCards` is an observation round: the other seats and the dealer play
+it out, the count keeps moving, and nothing touches the balance, the balance
+history or any statistic except `roundsDealt`. `RESOLVE_HANDS` returns early
+when `state.hands` is empty - an observed round is not a hand played.
+`handsPlayed` counts rounds the player was in; `roundsDealt` counts every round
+that reached the table, so the participation rate is `handsPlayed / roundsDealt`.
+
+**Multiple betting spots** (`playerSpots`, up to `MAX_PLAYER_SPOTS`)
+The player can cover several consecutive boxes. Each spot is a `PlayerHand` of
+its own carrying `currentBet`, tagged with `spotIndex`; splits inherit their
+parent's `spotIndex`. Consequences to keep in mind:
+
+- `DEAL_INITIAL_CARDS` takes `playerCards: Card[][]` - two cards per spot, empty
+  while watching - and stakes `currentBet * spots`.
+- The opening `activeHandIndex` comes from `advanceHands()`, so a spot dealt a
+  blackjack is stepped over rather than being made the active hand.
+- Insurance covers the whole block: `getTotalBet(state) / 2`. Never gate the
+  insurance offer on `hands.length === 1` - use `isInsuranceDecisionPending()`.
+- Surrender is a per-hand first decision (`!hand.split`), not a per-round one.
+
+**Seat position** (`playerSeatIndex`, [gameSelectors.ts](src/context/gameSelectors.ts))
+`getSeatOrder()` is the single source of truth for deal and action order; the
+player's spots go in as one consecutive block at `playerSeatIndex`.
+Seats before the player (`getComputerSeatsBeforePlayer`) act while the player is
+still deciding - GameBoard triggers them once the insurance decision is settled -
+and the rest act during the dealer turn. Sitting at third base therefore means
+seeing more of the round before choosing, which is the point of the setting.
+`useAIPlayer` waits on `hasPendingSeats()` for the same reason.
 
 ### 4. Reducer Pattern
 
@@ -232,10 +461,17 @@ const {
 } = useGameLogic();
 ```
 
-**Timing Adjustments** (user requested faster dealer):
-- Initial dealer reveal: 500ms
-- Per-card dealing: 500ms
-- Resolution delay: 300ms
+**Timing** - one pace for the whole table (`state.gameSpeed`, set by the
+speed slider through `SET_GAME_SPEED`, persisted with the game state):
+- Dealer reveal and every dealer card: `gameSpeed` (min 50ms)
+- Each computer seat's turn: `gameSpeed`
+- Resolution delay: 60% of `gameSpeed` (min 50ms)
+- AI polling interval: `gameSpeed` (min 50ms)
+
+The slider applies whether or not the AI is running; do not reintroduce a
+separate "AI speed" or pass the pace through localStorage. The AI's stuck
+timeout scales with `gameSpeed` and the number of seats, so a slow table is
+not mistaken for a hung one.
 
 **When Modifying Timing**:
 - Balance responsiveness vs. visual clarity
