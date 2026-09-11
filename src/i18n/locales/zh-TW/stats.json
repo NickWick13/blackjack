@@ -1,6 +1,7 @@
 {
   "sessionStatistics": "回合統計",
   "handsPlayed": "已玩局數",
+  "roundsDealt": "總經過局數",
   "winRate": "勝率",
   "handsWon": "獲勝局數",
   "handsLost": "失敗局數",

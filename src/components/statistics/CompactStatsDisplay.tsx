@@ -100,6 +100,12 @@ export function CompactStatsDisplay() {
           <span style={{ color: 'white', fontWeight: 'bold', fontSize: '14px' }}>{stats.handsPlayed}</span>
         </div>
 
+        {/* Rounds Dealt - played or watched */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span style={{ color: '#94a3b8', fontSize: '10px' }}>{t('roundsDealt')}</span>
+          <span style={{ color: 'white', fontWeight: 'bold', fontSize: '14px' }}>{stats.roundsDealt}</span>
+        </div>
+
         {/* Win Rate */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
           <span style={{ color: '#94a3b8', fontSize: '10px' }}>{t('winRate')}</span>

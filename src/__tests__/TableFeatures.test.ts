@@ -199,7 +199,7 @@ describe('Watching the table', () => {
     expect(state.runningCount).toBe(before + 1);
   });
 
-  it('an observed round is not a hand played', () => {
+  it('an observed round counts as dealt, not as a hand played', () => {
     let state = gameReducer(withSeats(1), { type: 'SIT_OUT' });
     state = observeRound(state);
     const balanceBefore = state.balance;
@@ -211,6 +211,7 @@ describe('Watching the table', () => {
     expect(state.phase).toBe('resolution');
     expect(state.balance).toBe(balanceBefore);
     expect(state.statistics.handsPlayed).toBe(0);
+    expect(state.statistics.roundsDealt).toBe(1);
     expect(state.balanceHistory.snapshots).toHaveLength(0);
 
     state = gameReducer(state, { type: 'COMPLETE_ROUND' });

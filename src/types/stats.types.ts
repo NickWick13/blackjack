@@ -3,7 +3,10 @@ export type HandResult = 'win' | 'lose' | 'push' | 'blackjack' | 'bust' | 'surre
 export interface SessionStats {
   // Session tracking
   sessionStart: Date;
+  /** Rounds the player had a hand in */
   handsPlayed: number;
+  /** Every round dealt at the table, played or watched from behind it */
+  roundsDealt: number;
 
   // Outcomes
   handsWon: number;

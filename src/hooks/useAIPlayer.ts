@@ -483,10 +483,14 @@ export function useAIPlayer() {
 
   const handlePlacingBetPhase = useCallback(() => {
     if (isStaleTick()) return;
-    markActed();
-    if (handleTableDecisions()) return;
+    if (handleTableDecisions()) {
+      markActed();
+      return;
+    }
 
-    // Watching this round: no bet, the other seats play it out
+    // Watching this round: no bet, the other seats play it out. Nothing is
+    // dispatched to the game here, so the snapshot is not marked as acted on -
+    // the deal on the next tick still sees the same state, legitimately.
     if (!state.playerSeated) {
       setAIState(prev => ({
         ...prev,
@@ -527,6 +531,7 @@ export function useAIPlayer() {
     );
 
     setAIState(prev => ({ ...prev, currentDecision: decision }));
+    markActed();
     dispatch({ type: 'PLACE_BET', amount: betAmount });
     updateStatistics('bet', betAmount * state.playerSpots);
 

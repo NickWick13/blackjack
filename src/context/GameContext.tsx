@@ -29,6 +29,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         balance: savedData.balance,
         statistics: {
           ...savedData.statistics,
+          // Saves from before the field only knew the rounds played
+          roundsDealt: savedData.statistics.roundsDealt ?? savedData.statistics.handsPlayed,
           currentBalance: savedData.balance,
         },
         countingSystem: savedData.countingSystem,

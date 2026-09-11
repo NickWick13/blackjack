@@ -292,7 +292,11 @@ function playSession(
     expect(state.phase).toBe('resolution');
 
     if (watchThisRound) {
-      expect(state.statistics).toBe(statsBefore);
+      // A watched round counts as dealt and touches nothing else
+      expect(state.statistics).toEqual({
+        ...statsBefore,
+        roundsDealt: statsBefore.roundsDealt + 1,
+      });
       expect(state.balance).toBe(balanceBefore);
     }
 
@@ -313,6 +317,7 @@ describe('Auto-play simulation', () => {
   it('plays every round it sat in for, and none of the ones it watched', () => {
     expect(roundsWatched).toBe(Math.floor(ROUNDS / 10));
     expect(stats.handsPlayed).toBe(ROUNDS - roundsWatched);
+    expect(stats.roundsDealt).toBe(ROUNDS);
   });
 
   it('covers two consecutive spots', () => {

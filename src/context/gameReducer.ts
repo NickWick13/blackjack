@@ -73,6 +73,7 @@ export function createInitialState(): GameState {
     statistics: {
       sessionStart: new Date(),
       handsPlayed: 0,
+      roundsDealt: 0,
       handsWon: 0,
       handsLost: 0,
       handsPushed: 0,
@@ -798,11 +799,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       );
       totalPayout += insurancePayout;
 
+      // Every round that reaches the table counts as dealt, played or watched
+      const roundsDealt = state.statistics.roundsDealt + 1;
+
       // An observation round has no hands of the player's own: nothing is won,
       // nothing is lost, and it must not show up in the statistics or the
       // balance history as a hand played.
       if (state.hands.length === 0) {
-        return { ...state, phase: 'resolution', message: 'roundComplete' };
+        return {
+          ...state,
+          phase: 'resolution',
+          message: 'roundComplete',
+          statistics: { ...state.statistics, roundsDealt },
+        };
       }
 
       // Calculate new balance
@@ -834,6 +843,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         statistics: {
           ...state.statistics,
           handsPlayed: newHandNumber,
+          roundsDealt,
           handsWon: state.statistics.handsWon + handsWon,
           handsLost: state.statistics.handsLost + handsLost,
           handsPushed: state.statistics.handsPushed + handsPushed,

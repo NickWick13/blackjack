@@ -1,6 +1,7 @@
 {
   "sessionStatistics": "Session Statistics",
   "handsPlayed": "Hands Played",
+  "roundsDealt": "총 진행 라운드",
   "winRate": "Win Rate",
   "handsWon": "Hands Won",
   "handsLost": "Hands Lost",

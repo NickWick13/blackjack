@@ -106,6 +106,11 @@ export function StatsPanel() {
         </div>
 
         <div>
+          <div style={{ color: '#94a3b8' }}>{t('stats:roundsDealt')}:</div>
+          <div style={{ color: 'white', fontWeight: 'bold' }}>{stats.roundsDealt}</div>
+        </div>
+
+        <div>
           <div style={{ color: '#94a3b8' }}>{t('stats:winRate')}:</div>
           <div style={{ color: '#22c55e', fontWeight: 'bold' }}>{winRate}%</div>
         </div>

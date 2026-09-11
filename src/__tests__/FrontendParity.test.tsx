@@ -69,6 +69,9 @@ async function playFrontend(seed: number, rounds: number): Promise<RoundTrace[]>
   const system = ALL_COUNTING_SYSTEMS.find(s => s.id === SYSTEM_ID)!;
   act(() => latestDispatch!({ type: 'SET_COUNTING_SYSTEM', system }));
   act(() => latestDispatch!({ type: 'SET_COMPUTER_PLAYER_COUNT', count: COMPUTER_SEATS }));
+  // Fastest setting: any wait that is not paced by the game speed shows up as
+  // many ticks instead of hiding inside one
+  act(() => latestDispatch!({ type: 'SET_GAME_SPEED', speed: 50 }));
   expect(latest!.countingSystem.id).toBe(SYSTEM_ID);
   expect(latest!.computerPlayers).toHaveLength(COMPUTER_SEATS);
 
@@ -79,6 +82,8 @@ async function playFrontend(seed: number, rounds: number): Promise<RoundTrace[]>
 
   const trace: RoundTrace[] = [];
   let round = 0;
+  let ticksThisRound = 0;
+  let slowestRound = 0;
   let lastPhase = latest!.phase;
   let countAtBet = getEffectiveCount(latest!);
   let betPlaced = 0;
@@ -98,6 +103,7 @@ async function playFrontend(seed: number, rounds: number): Promise<RoundTrace[]>
     act(() => {
       jest.advanceTimersByTime(speed);
     });
+    ticksThisRound++;
     const s = latest!;
 
     if (s.phase === 'betting') {
@@ -119,12 +125,22 @@ async function playFrontend(seed: number, rounds: number): Promise<RoundTrace[]>
         totalWon: s.statistics.totalWon,
       });
       round++;
+      slowestRound = Math.max(slowestRound, ticksThisRound);
+      ticksThisRound = 0;
     }
     lastPhase = s.phase;
   }
 
   ui.unmount();
   jest.useRealTimers();
+
+  // Every wait in a round is one game-speed tick: a few for the AI's own
+  // phases, one per seat, one per dealer card, one to resolve. A round that
+  // takes far more than that is the AI waiting on something other than the
+  // game speed - a guard misfiring, a timeout being sat out.
+  // eslint-disable-next-line no-console
+  console.log(`slowest round: ${slowestRound} ticks`);
+  expect(slowestRound).toBeLessThanOrEqual(30);
   return trace;
 }
 
