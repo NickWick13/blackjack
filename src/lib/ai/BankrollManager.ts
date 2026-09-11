@@ -162,3 +162,136 @@ export function getRecommendedBankroll(
   const fraction = (kellyFraction * edge) / ROUND_VARIANCE;
   return Math.ceil(minBet / fraction);
 }
+
+/**
+ * The classic 1-2-4-8-12 bet spread: how many units go down at each of a
+ * system's four betting thresholds. Twelve units at the top is the accepted
+ * ceiling for a six-deck game - a wider spread draws attention faster than it
+ * earns.
+ */
+export const SPREAD_UNITS = [1, 2, 4, 8, 12] as const;
+export const MAX_SPREAD_UNITS = 12;
+
+export function spreadUnitsForCount(effectiveCount: number, betThresholds: number[]): number {
+  let units: number = SPREAD_UNITS[0];
+  betThresholds.forEach((threshold, i) => {
+    if (effectiveCount >= threshold) units = SPREAD_UNITS[i + 1];
+  });
+  return units;
+}
+
+export interface SpreadBetInput {
+  bankroll: number;
+  effectiveCount: number;
+  edgeModel: EdgeModel;
+  betThresholds: number[];
+  /** The lowest count the AI bets into */
+  entryCount: number;
+  /**
+   * Where the spread is pinned to Kelly. 'entry': one box at the entry count
+   * is the Kelly bet and everything above is the 1-12 ramp, so the top of the
+   * ramp is well under Kelly. 'top': twelve units on every box is the Kelly
+   * total at the top threshold, so the ramp below it sits under Kelly instead.
+   */
+  anchor?: 'entry' | 'top';
+  maxSpots: number;
+  minBet: number;
+  maxBet: number;
+  kellyFraction?: number;
+  ruleEdgeShift?: number;
+}
+
+export interface SpreadBet {
+  /** Boxes to cover */
+  spots: number;
+  /** Chips on each box */
+  betPerSpot: number;
+  totalStake: number;
+  /** The one-unit bet this spread is built on */
+  unit: number;
+  /** Units the spread asked for at this count */
+  units: number;
+  /** Units actually staked, after the Kelly cap and chip rounding */
+  unitsStaked: number;
+  /** True when Kelly, not the spread, set the total */
+  cappedByKelly: boolean;
+  edge: number;
+  bankrollFraction: number;
+}
+
+/**
+ * Lay a bet out as a 1-12 spread, spots first.
+ *
+ * Kelly still decides how much money may be at risk; the spread decides how
+ * it is shaped and how it is laid out on the table:
+ *
+ * 1. The **unit** is anchored at the count the AI enters on: the Kelly stake
+ *    for one box there, divided by the units the spread asks for there. So
+ *    the AI's smallest bet is exactly its Kelly bet, and the ramp above it is
+ *    the spread's. The unit moves with the bankroll - it is not a fixed chip.
+ * 2. The count asks for 1, 2, 4, 8 or 12 units (`SPREAD_UNITS`), capped at the
+ *    Kelly total for that many boxes: the spread never puts more money down
+ *    than Kelly allows, and Kelly's multi-spot total already discounts the
+ *    correlation between the player's own hands.
+ * 3. **Spots before chips**: the money is spread over as many boxes as can
+ *    each carry at least one unit, up to `maxSpots`; only then do the chips
+ *    per box go up. Two units are two boxes of one unit, not one box of two.
+ *    Covering more boxes at the same total is the lower-variance layout, and
+ *    it is what makes a wide spread look like a table of small bets.
+ */
+export function getSpreadBet({
+  bankroll,
+  effectiveCount,
+  edgeModel,
+  betThresholds,
+  entryCount,
+  anchor = 'entry',
+  maxSpots,
+  minBet,
+  maxBet,
+  kellyFraction = DEFAULT_KELLY_FRACTION,
+  ruleEdgeShift = 0,
+}: SpreadBetInput): SpreadBet {
+  const kellyFor = (spots: number, count: number) =>
+    getKellyBet({
+      bankroll,
+      effectiveCount: count,
+      edgeModel,
+      spots,
+      minBet,
+      maxBet,
+      kellyFraction,
+      ruleEdgeShift,
+    });
+
+  const unit =
+    anchor === 'top'
+      ? kellyFor(maxSpots, betThresholds[betThresholds.length - 1]).totalStake / MAX_SPREAD_UNITS
+      : kellyFor(1, entryCount).betPerSpot / spreadUnitsForCount(entryCount, betThresholds);
+  const units = spreadUnitsForCount(effectiveCount, betThresholds);
+  const wanted = units * unit;
+
+  // Most boxes first: the first layout where every box carries a whole unit
+  for (let spots = Math.max(1, Math.min(maxSpots, units)); spots >= 1; spots--) {
+    const kelly = kellyFor(spots, effectiveCount);
+    const total = Math.min(wanted, kelly.totalStake);
+    const perSpot = Math.max(minBet, Math.min(maxBet, Math.round(total / spots / minBet) * minBet));
+    if (perSpot >= unit || spots === 1) {
+      const totalStake = perSpot * spots;
+      return {
+        spots,
+        betPerSpot: perSpot,
+        totalStake,
+        unit,
+        units,
+        unitsStaked: totalStake / unit,
+        cappedByKelly: kelly.totalStake < wanted,
+        edge: kelly.edge,
+        bankrollFraction: bankroll > 0 ? totalStake / bankroll : 0,
+      };
+    }
+  }
+
+  /* istanbul ignore next - the loop always returns at spots === 1 */
+  throw new Error('unreachable');
+}

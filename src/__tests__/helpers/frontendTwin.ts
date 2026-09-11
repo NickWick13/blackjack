@@ -18,7 +18,7 @@ import { HandEvaluator } from '../../lib/hand/HandEvaluator';
 import { isPair } from '../../lib/deck/Card';
 import { playComputerTurn } from '../../lib/ai/ComputerPlayer';
 import { getMaxAchievableTrueCount } from '../../lib/ai/ShoeAnalysis';
-import { getKellyBet, DEFAULT_KELLY_FRACTION } from '../../lib/ai/BankrollManager';
+import { getSpreadBet, DEFAULT_KELLY_FRACTION } from '../../lib/ai/BankrollManager';
 import { HouseEdgeCalculator } from '../../lib/strategy/HouseEdgeCalculator';
 import {
   getEffectiveCount,
@@ -91,6 +91,18 @@ export interface TwinOptions {
   bankroll?: number;
   /** Set false to never walk away from a dead shoe (diagnostic) */
   leaveDeadShoes?: boolean;
+  /** Experimental: while watching, also leave when the count is at or below this */
+  leaveBelow?: number;
+  /** Experimental: where the 1-12 spread is pinned to Kelly */
+  anchor?: 'entry' | 'top';
+  /** Kelly fraction the spread is capped at (the AI panel's slider) */
+  kellyFraction?: number;
+  /**
+   * Measurement mode: bet a flat `perSpot` on the boxes the spread would open
+   * for a `planningBankroll`, so every round's result is in units and the
+   * count path is the one real play produces (spots, sit-outs, table changes).
+   */
+  measure?: { perSpot: number; planningBankroll: number };
 }
 
 // ---------------------------------------------------------------------------
@@ -100,7 +112,16 @@ export interface TwinOptions {
 export function playHeadless(
   seed: number,
   rounds: number,
-  { systemId = 'felt', computerSeats = 1, bankroll, leaveDeadShoes = true }: TwinOptions = {}
+  {
+    systemId = 'felt',
+    computerSeats = 1,
+    bankroll,
+    leaveDeadShoes = true,
+    leaveBelow,
+    anchor = 'entry',
+    kellyFraction = DEFAULT_KELLY_FRACTION,
+    measure,
+  }: TwinOptions = {}
 ): RoundTrace[] {
   seedShuffles(seed);
   const system = ALL_COUNTING_SYSTEMS.find(s => s.id === systemId)!;
@@ -141,6 +162,22 @@ export function playHeadless(
     state = gameReducer(state, { type: 'CHANGE_TABLE', ...shoeState() });
   };
 
+  /** useAIPlayer.plannedBet */
+  const planBet = () =>
+    getSpreadBet({
+      bankroll: measure ? measure.planningBankroll : state.balance,
+      effectiveCount: getEffectiveCount(state),
+      edgeModel: system.edgeModel,
+      betThresholds: system.betThresholds,
+      entryCount,
+      anchor,
+      maxSpots: MAX_PLAYER_SPOTS,
+      minBet: DEFAULT_MIN_BET,
+      maxBet: DEFAULT_MAX_BET,
+      kellyFraction,
+      ruleEdgeShift,
+    });
+
   /** useAIPlayer.handleTableDecisions, one decision per call */
   const tableDecision = (): boolean => {
     const effectiveCount = getEffectiveCount(state);
@@ -164,6 +201,10 @@ export function playHeadless(
         changeTable();
         return true;
       }
+      if (leaveBelow !== undefined && !shoeUntouched && effectiveCount <= leaveBelow) {
+        changeTable();
+        return true;
+      }
       if (favorable) {
         state = gameReducer(state, { type: 'SIT_IN' });
         return true;
@@ -179,7 +220,7 @@ export function playHeadless(
       state = gameReducer(state, { type: 'SIT_OUT' });
       return true;
     }
-    const spots = ai.calculateSpots(effectiveCount, system.betThresholds, MAX_PLAYER_SPOTS);
+    const spots = planBet().spots;
     if (spots !== state.playerSpots) {
       state = gameReducer(state, { type: 'SET_PLAYER_SPOTS', count: spots });
       return true;
@@ -204,18 +245,8 @@ export function playHeadless(
     let bet = 0;
     const countAtBet = getEffectiveCount(state);
     if (state.playerSeated) {
-      const kelly = getKellyBet({
-        bankroll: state.balance,
-        effectiveCount: countAtBet,
-        edgeModel: system.edgeModel,
-        ruleEdgeShift,
-        spots: state.playerSpots,
-        minBet: DEFAULT_MIN_BET,
-        maxBet: DEFAULT_MAX_BET,
-        kellyFraction: DEFAULT_KELLY_FRACTION,
-      });
       const affordable = Math.min(
-        kelly.betPerSpot,
+        measure ? measure.perSpot : planBet().betPerSpot,
         Math.floor(state.balance / state.playerSpots / DEFAULT_MIN_BET) * DEFAULT_MIN_BET
       );
       bet = Math.max(DEFAULT_MIN_BET, affordable);

@@ -176,3 +176,16 @@ export function canJoinTable(state: GameState): boolean {
   if (state.phase !== 'betting' && state.phase !== 'resolution') return false;
   return state.rules.midShoeEntry || state.cardsRemaining >= state.totalCards;
 }
+
+/**
+ * Whether the player may step away from the table and watch.
+ *
+ * Only where mid-shoe entry is allowed: at a table that bars it there is no
+ * way back in until the shuffle, so standing behind the table to count is not
+ * an option - the player is either in the game or at another table.
+ */
+export function canLeaveTable(state: GameState): boolean {
+  if (!state.playerSeated) return false;
+  if (state.phase !== 'betting' && state.phase !== 'resolution') return false;
+  return state.rules.midShoeEntry;
+}

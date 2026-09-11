@@ -53,5 +53,6 @@
   "joinedTable": "테이블 참가 - 베팅하세요",
   "watchingTable": "관전 중 - 다른 자리는 계속 진행됩니다",
   "noOneAtTable": "먼저 다른 플레이어를 추가하거나 직접 앉으세요",
-  "noMidShoeEntry": "슈 중간 참가 불가 - 셔플을 기다리거나 테이블을 옮기세요"
+  "noMidShoeEntry": "슈 중간 참가 불가 - 셔플을 기다리거나 테이블을 옮기세요",
+  "noWatchingHere": "슈 중간 참가 불가 테이블 - 옆에서 관전도 할 수 없습니다"
 }

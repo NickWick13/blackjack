@@ -17,7 +17,7 @@ import {
 import { isPair } from '../lib/deck/Card';
 import { DEFAULT_MIN_BET, DEFAULT_MAX_BET, MAX_PLAYER_SPOTS } from '../constants/gameDefaults';
 import { getMaxAchievableTrueCount } from '../lib/ai/ShoeAnalysis';
-import { getKellyBet, DEFAULT_KELLY_FRACTION } from '../lib/ai/BankrollManager';
+import { getSpreadBet, DEFAULT_KELLY_FRACTION } from '../lib/ai/BankrollManager';
 import { HouseEdgeCalculator } from '../lib/strategy/HouseEdgeCalculator';
 import { VEGAS_STRIP_RULES } from '../constants/gameDefaults';
 import { canJoinTable } from '../context/gameSelectors';
@@ -385,6 +385,38 @@ export function useAIPlayer() {
   );
 
   /**
+   * The bet the AI wants on the table at this count: a 1-12 spread laid out
+   * spots first and capped by Kelly (see getSpreadBet). The spot count and the
+   * chips per spot come from the same plan, so the boxes opened in
+   * handleTableDecisions are the ones handlePlacingBetPhase pays for.
+   */
+  const plannedBet = useMemo(
+    () =>
+      getSpreadBet({
+        bankroll: state.balance,
+        effectiveCount,
+        edgeModel: state.countingSystem.edgeModel,
+        betThresholds: state.countingSystem.betThresholds,
+        entryCount,
+        maxSpots: aiState.spreadSpots ? MAX_PLAYER_SPOTS : 1,
+        minBet: DEFAULT_MIN_BET,
+        maxBet: DEFAULT_MAX_BET,
+        kellyFraction: aiState.kellyFraction,
+        ruleEdgeShift,
+      }),
+    [
+      aiState.kellyFraction,
+      aiState.spreadSpots,
+      effectiveCount,
+      entryCount,
+      ruleEdgeShift,
+      state.balance,
+      state.countingSystem.betThresholds,
+      state.countingSystem.edgeModel,
+    ]
+  );
+
+  /**
    * Table decisions taken before betting: leave a dead shoe, step out of an
    * unfavourable one, sit back down when it turns. Returns true when it acted,
    * in which case the bet waits for the next tick.
@@ -450,33 +482,22 @@ export function useAIPlayer() {
       return true;
     }
 
-    // Cover more boxes when the count is high
-    if (aiState.spreadSpots) {
-      const spots = aiPlayer.calculateSpots(
-        effectiveCount,
-        state.countingSystem.betThresholds,
-        MAX_PLAYER_SPOTS
-      );
-      if (spots !== state.playerSpots) {
-        logAIState('Adjusting spots', { spots, effectiveCount });
-        dispatch({ type: 'SET_PLAYER_SPOTS', count: spots });
-        return true;
-      }
-    } else if (state.playerSpots !== 1) {
-      dispatch({ type: 'SET_PLAYER_SPOTS', count: 1 });
+    // Open the boxes the spread wants before the chips go down
+    if (plannedBet.spots !== state.playerSpots) {
+      logAIState('Adjusting spots', { spots: plannedBet.spots, units: plannedBet.units, effectiveCount });
+      dispatch({ type: 'SET_PLAYER_SPOTS', count: plannedBet.spots });
       return true;
     }
 
     return false;
   }, [
-    aiPlayer,
     aiState.backCounting,
-    aiState.spreadSpots,
     dispatch,
     effectiveCount,
     entryCount,
     gameLogic,
     logAIState,
+    plannedBet,
     shoe,
     state,
   ]);
@@ -503,22 +524,11 @@ export function useAIPlayer() {
       return;
     }
 
-    // Stake a fraction of the bankroll rather than a fixed unit, so a losing
-    // run shrinks the bets instead of walking the bankroll into the ground
-    const kelly = getKellyBet({
-      bankroll: state.balance,
-      effectiveCount,
-      edgeModel: state.countingSystem.edgeModel,
-      ruleEdgeShift: ruleEdgeShift,
-      spots: state.playerSpots,
-      minBet: DEFAULT_MIN_BET,
-      maxBet: DEFAULT_MAX_BET,
-      kellyFraction: aiState.kellyFraction,
-    });
-
-    // Never put more on the table than there is money for
+    // The spread's chips per box, sized off the live bankroll so a losing run
+    // shrinks the bets instead of walking the bankroll into the ground.
+    // Never put more on the table than there is money for.
     const affordable = Math.min(
-      kelly.betPerSpot,
+      plannedBet.betPerSpot,
       Math.floor(state.balance / state.playerSpots / DEFAULT_MIN_BET) * DEFAULT_MIN_BET
     );
     const betAmount = Math.max(DEFAULT_MIN_BET, affordable);
@@ -527,7 +537,7 @@ export function useAIPlayer() {
       effectiveCount,
       betAmount,
       state.playerSpots,
-      kelly.bankrollFraction
+      plannedBet.bankrollFraction
     );
 
     setAIState(prev => ({ ...prev, currentDecision: decision }));
@@ -535,22 +545,28 @@ export function useAIPlayer() {
     dispatch({ type: 'PLACE_BET', amount: betAmount });
     updateStatistics('bet', betAmount * state.playerSpots);
 
-    logAIState('Placed bet', { betAmount, spots: state.playerSpots, edge: kelly.edge });
+    logAIState('Placed bet', {
+      betAmount,
+      spots: state.playerSpots,
+      units: plannedBet.units,
+      unitsStaked: plannedBet.unitsStaked,
+      cappedByKelly: plannedBet.cappedByKelly,
+      edge: plannedBet.edge,
+    });
     transitionToPhase('dealing_cards');
   }, [
     aiPlayer,
-    aiState.kellyFraction,
     dispatch,
     effectiveCount,
     handleTableDecisions,
     isStaleTick,
     logAIState,
     markActed,
+    plannedBet,
     setAIState,
     state.balance,
     state.playerSeated,
     state.playerSpots,
-    state.countingSystem.betThresholds,
     t,
     transitionToPhase,
     updateStatistics,

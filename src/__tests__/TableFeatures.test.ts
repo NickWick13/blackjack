@@ -15,6 +15,7 @@ import {
   getComputerSeatsBeforePlayer,
   getComputerSeatsAfterPlayer,
   canJoinTable,
+  canLeaveTable,
 } from '../context/gameSelectors';
 import { Card } from '../types/card.types';
 import { GameState } from '../types/game.types';
@@ -458,6 +459,25 @@ describe('Mid-shoe entry rule', () => {
     expect(canJoinTable(state)).toBe(true);
   });
 
+  it('offers no watching at all where mid-shoe entry is barred', () => {
+    const state = closedTable(withSeats(1));
+    expect(canLeaveTable(state)).toBe(false);
+
+    const refused = gameReducer(state, { type: 'SIT_OUT' });
+    expect(refused.playerSeated).toBe(true);
+    expect(refused.message).toBe('noWatchingHere');
+  });
+
+  it('seats a watching player when the table stops allowing mid-shoe entry', () => {
+    const watching = gameReducer(withSeats(1), { type: 'SIT_OUT' });
+    expect(watching.playerSeated).toBe(false);
+
+    const state = gameReducer(watching, {
+      type: 'SET_RULES', rules: { ...watching.rules, midShoeEntry: false },
+    });
+    expect(state.playerSeated).toBe(true);
+  });
+
   it('does not restrict a table that allows mid-shoe entry', () => {
     let state = gameReducer(withSeats(1), { type: 'SIT_OUT' });
     state = gameReducer(state, {
@@ -466,6 +486,7 @@ describe('Mid-shoe entry rule', () => {
 
     expect(canJoinTable(state)).toBe(true);
     expect(gameReducer(state, { type: 'SIT_IN' }).playerSeated).toBe(true);
+    expect(canLeaveTable(gameReducer(state, { type: 'SIT_IN' }))).toBe(true);
   });
 });
 

@@ -53,5 +53,6 @@
   "joinedTable": "Joined the table - place your bet",
   "watchingTable": "Watching - the other seats keep playing",
   "noOneAtTable": "Add another player first, or join the table",
-  "noMidShoeEntry": "No mid-shoe entry - wait for the shuffle or change tables"
+  "noMidShoeEntry": "No mid-shoe entry - wait for the shuffle or change tables",
+  "noWatchingHere": "No mid-shoe entry here - there is no watching from the side either"
 }

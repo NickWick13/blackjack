@@ -15,6 +15,8 @@ import {
   ROUND_VARIANCE,
   SPOT_CORRELATION,
   DEFAULT_KELLY_FRACTION,
+  getSpreadBet,
+  spreadUnitsForCount,
 } from '../lib/ai/BankrollManager';
 import { HI_LO, ALL_COUNTING_SYSTEMS } from '../constants/countingSystems';
 
@@ -152,5 +154,93 @@ describe('Recommended bankroll', () => {
   it('asks for less as the player bets more cautiously into higher counts', () => {
     expect(getRecommendedBankroll(25, 3, 0.5)).toBeLessThan(getRecommendedBankroll(25, 2, 0.5));
     expect(getRecommendedBankroll(25, 2, 1)).toBeLessThan(getRecommendedBankroll(25, 2, 0.5));
+  });
+});
+
+describe('1-12 spread, spots first', () => {
+  const spread = (over: Partial<Parameters<typeof getSpreadBet>[0]> = {}) =>
+    getSpreadBet({
+      bankroll: 25000,
+      effectiveCount: 4,
+      edgeModel: HI_LO.edgeModel,
+      betThresholds: HI_LO.betThresholds,
+      entryCount: HI_LO.betThresholds[1],
+      maxSpots: 3,
+      minBet: 25,
+      maxBet: 5000,
+      ...over,
+    });
+
+  it('asks for 1, 2, 4, 8 and 12 units at the four thresholds', () => {
+    const [t2, t4, t8, t12] = HI_LO.betThresholds;
+    expect(spreadUnitsForCount(t2 - 1, HI_LO.betThresholds)).toBe(1);
+    expect(spreadUnitsForCount(t2, HI_LO.betThresholds)).toBe(2);
+    expect(spreadUnitsForCount(t4, HI_LO.betThresholds)).toBe(4);
+    expect(spreadUnitsForCount(t8, HI_LO.betThresholds)).toBe(8);
+    expect(spreadUnitsForCount(t12, HI_LO.betThresholds)).toBe(12);
+    expect(spreadUnitsForCount(t12 + 10, HI_LO.betThresholds)).toBe(12);
+  });
+
+  it('anchors the unit so the bet at the entry count is the Kelly bet, not a fixed chip', () => {
+    const entry = HI_LO.betThresholds[1];
+    const b = spread({ effectiveCount: entry });
+    expect(b.unit * spreadUnitsForCount(entry, HI_LO.betThresholds)).toBeCloseTo(
+      bet({ effectiveCount: entry }).betPerSpot
+    );
+    // chip rounding aside, the whole table carries what Kelly wanted on one box
+    expect(Math.abs(b.totalStake - bet({ effectiveCount: entry }).betPerSpot)).toBeLessThanOrEqual(
+      b.spots * 25
+    );
+    expect(spread({ bankroll: 100000 }).unit).toBeGreaterThan(spread({ bankroll: 25000 }).unit);
+  });
+
+  it('opens boxes before it stacks chips', () => {
+    const [, t4, , t12] = HI_LO.betThresholds;
+    // Four units at the entry count go on three boxes, not one box of four
+    const four = spread({ effectiveCount: t4, bankroll: 1e7 });
+    expect(four.spots).toBe(3);
+    expect(four.betPerSpot).toBeLessThan(2 * four.unit);
+    // Two units, with only two boxes allowed, are two boxes of one unit
+    const two = spread({ effectiveCount: t4, bankroll: 1e7, maxSpots: 2 });
+    expect(two.spots).toBe(2);
+    // At the top of the spread every box is open and only then do the chips go up
+    const twelve = spread({ effectiveCount: t12, bankroll: 1e7 });
+    expect(twelve.spots).toBe(3);
+    expect(twelve.betPerSpot).toBeGreaterThan(four.betPerSpot);
+  });
+
+  it('never stakes more than twelve units', () => {
+    for (const count of [-2, 0, 2, 4, 6, 8, 12, 20]) {
+      const b = spread({ effectiveCount: count, bankroll: 1e7 });
+      expect(b.unitsStaked).toBeLessThanOrEqual(12 + 0.5); // chip rounding
+      expect(b.totalStake).toBeLessThanOrEqual(12 * b.unit + b.spots * 25);
+    }
+  });
+
+  it('never stakes more than Kelly allows for that many boxes', () => {
+    for (const count of [1, 2, 3, 4, 5, 6]) {
+      const b = spread({ effectiveCount: count });
+      const kelly = bet({ effectiveCount: count, spots: b.spots });
+      expect(b.totalStake).toBeLessThanOrEqual(kelly.totalStake + b.spots * 25);
+    }
+  });
+
+  it('is one box at the table minimum when there is no edge', () => {
+    const b = spread({ effectiveCount: -3 });
+    expect(b.spots).toBe(1);
+    expect(b.betPerSpot).toBe(25);
+  });
+
+  it('stays on one box when spreading is off', () => {
+    const b = spread({ effectiveCount: 8, maxSpots: 1 });
+    expect(b.spots).toBe(1);
+    expect(b.betPerSpot).toBeGreaterThan(b.unit);
+  });
+
+  it('shrinks every box, not the box count, after a losing run', () => {
+    const before = spread({ effectiveCount: 6, bankroll: 25000 });
+    const after = spread({ effectiveCount: 6, bankroll: 12500 });
+    expect(after.spots).toBe(before.spots);
+    expect(after.betPerSpot).toBeLessThan(before.betPerSpot);
   });
 });

@@ -5,7 +5,7 @@ import { useAIPlayer } from '../../hooks/useAIPlayer';
 import { MAX_COMPUTER_PLAYERS, MAX_PLAYER_SPOTS } from '../../constants/gameDefaults';
 import { Button } from '../common/Button';
 import { theme } from '../../styles';
-import { canJoinTable } from '../../context/gameSelectors';
+import { canJoinTable, canLeaveTable } from '../../context/gameSelectors';
 
 /**
  * Table-level controls: leave for a freshly shuffled shoe, and choose how many
@@ -66,10 +66,16 @@ export function TableControls() {
         variant={state.playerSeated ? 'secondary' : 'success'}
         size="sm"
         onClick={state.playerSeated ? sitOut : sitIn}
-        // A shoe already in play is closed when the table bars mid-shoe entry
-        disabled={!canChange || (!state.playerSeated && !canJoinTable(state))}
+        // A table that bars mid-shoe entry closes a shoe in play to newcomers,
+        // and offers no watching either - there would be no way back in
+        disabled={
+          !canChange ||
+          (state.playerSeated ? !canLeaveTable(state) : !canJoinTable(state))
+        }
         title={
-          !state.playerSeated && !canJoinTable(state) ? t('game:noMidShoeEntry') : undefined
+          state.playerSeated
+            ? !canLeaveTable(state) ? t('game:noWatchingHere') : undefined
+            : !canJoinTable(state) ? t('game:noMidShoeEntry') : undefined
         }
       >
         {state.playerSeated ? `👀 ${t('common:sitOut')}` : `🪑 ${t('common:sitIn')}`}

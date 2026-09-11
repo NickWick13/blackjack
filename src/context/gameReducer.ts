@@ -126,6 +126,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         rules: action.rules,
+        // A table that bars mid-shoe entry has no place to watch from
+        playerSeated: state.playerSeated || !action.rules.midShoeEntry,
         totalCards: action.rules.deckCount * 52,
         cardsRemaining: action.rules.deckCount * 52,
         // Unbalanced systems anchor their initial running count to the deck count
@@ -610,6 +612,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SIT_OUT':
       if (state.phase !== 'betting' && state.phase !== 'resolution') return state;
       if (!state.playerSeated) return state;
+      // No mid-shoe entry means no way back in: watching is not offered at all
+      if (!state.rules.midShoeEntry) {
+        return { ...state, message: 'noWatchingHere' };
+      }
       // Step away from the bet as well - nothing is riding on the next round
       return {
         ...state,
