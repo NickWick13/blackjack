@@ -45,7 +45,7 @@ export const HI_LO: CountingSystem = {
   strategySetId: 'illustrious18',
   insuranceIndex: 3, // Take insurance at TC >= +3
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.002621, slope: 0.005597 },
+  edgeModel: { intercept: -0.007587, slope: 0.006954 }, // 5M betting rounds
   betThresholds: [1, 2, 3, 4], // Hi-Lo true count
 };
 
@@ -88,7 +88,7 @@ export const KO: CountingSystem = {
   strategySetId: 'ko_preferred',
   insuranceIndex: 2, // measured crossing at RC 1.89 (was 3)
   tagSumPerDeck: 4, // Unbalanced: IRC = -4 x (decks - 1), pivot at RC 0
-  edgeModel: { intercept: 0.014413, slope: 0.001892 },
+  edgeModel: { intercept: 0.009008, slope: 0.002627 }, // 5M betting rounds
   betThresholds: [-4, -2, 0, 2], // Running count, anchored to the KO pivot
 };
 
@@ -133,7 +133,7 @@ export const OMEGA_II: CountingSystem = {
   strategySetId: 'omega_matrix',
   insuranceIndex: 5, // measured crossing at TC 5.02 (was 6)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.002919, slope: 0.002954 },
+  edgeModel: { intercept: -0.005134, slope: 0.003206 }, // 5M betting rounds
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -179,7 +179,7 @@ export const ZEN_COUNT: CountingSystem = {
   strategySetId: 'zen_indices',
   insuranceIndex: 5, // measured crossing at TC 4.75 (was 3)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.006618, slope: 0.003820 },
+  edgeModel: { intercept: -0.006511, slope: 0.003539 }, // 5M betting rounds
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -225,7 +225,7 @@ export const CAC2: CountingSystem = {
   strategySetId: 'catch22',
   insuranceIndex: 5, // measured crossing at TC 4.75 (was 3)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.004223, slope: 0.003054 },
+  edgeModel: { intercept: -0.005613, slope: 0.003391 }, // 5M betting rounds
   betThresholds: [2, 4, 6, 8], // Level-2 count: roughly 2x the Hi-Lo scale
 };
 
@@ -269,7 +269,7 @@ export const HI_OPT_I: CountingSystem = {
   strategySetId: 'hi_opt_i_indices',
   insuranceIndex: 3,
   tagSumPerDeck: 0,
-  edgeModel: { intercept: 0.002777, slope: 0.004586 },
+  edgeModel: { intercept: -0.004266, slope: 0.006138 }, // 5M betting rounds
   betThresholds: [1, 2, 3, 4],
 };
 
@@ -312,7 +312,7 @@ export const HI_OPT_II: CountingSystem = {
   strategySetId: 'hi_opt_ii_indices',
   insuranceIndex: 4, // measured crossing at TC 4.40 (was 6)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.004855, slope: 0.003955 },
+  edgeModel: { intercept: -0.005362, slope: 0.003718 }, // 5M betting rounds
   betThresholds: [2, 4, 6, 8],
 };
 
@@ -358,7 +358,7 @@ export const USTON_APC: CountingSystem = {
   strategySetId: 'uston_apc_indices',
   insuranceIndex: 7, // measured crossing at TC 6.68 (was 9)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.007264, slope: 0.002340 },
+  edgeModel: { intercept: -0.003393, slope: 0.002274 }, // 5M betting rounds
   betThresholds: [3, 6, 9, 12],
 };
 
@@ -404,7 +404,7 @@ export const FELT: CountingSystem = {
   strategySetId: 'felt_f_indices',
   insuranceIndex: 6,
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.005800, slope: 0.003397 },
+  edgeModel: { intercept: -0.003433, slope: 0.003132 }, // 5M betting rounds
   betThresholds: [2, 4, 6, 8],
 };
 
@@ -446,7 +446,7 @@ export const REKO: CountingSystem = {
   tagSumPerDeck: 4,
   // Published table rather than the KO formula
   initialRunningCounts: { 1: -1, 2: -5, 6: -20, 8: -27 },
-  edgeModel: { intercept: 0.011781, slope: 0.002551 },
+  edgeModel: { intercept: 0.009429, slope: 0.002345 }, // 5M betting rounds
   betThresholds: [-4, -2, 0, 2],
 };
 
@@ -495,7 +495,7 @@ export const RAPC: CountingSystem = {
   strategySetId: 'rapc_indices',
   insuranceIndex: 10, // measured crossing at TC 9.76 (was 12)
   tagSumPerDeck: 0,
-  edgeModel: { intercept: -0.012866, slope: 0.002698 },
+  edgeModel: { intercept: -0.004468, slope: 0.001946 }, // 5M betting rounds
   betThresholds: [4, 8, 12, 16],
 };
 
