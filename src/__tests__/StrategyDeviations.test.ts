@@ -14,10 +14,11 @@ import { BasicStrategy } from '../lib/strategy/BasicStrategy';
 import { StrategyResolver } from '../lib/strategy/StrategyResolver';
 import { Card } from '../types/card.types';
 import { GameRules, PlayerHand } from '../types/game.types';
+import { HI_OPT_I, HI_OPT_II, RAPC, USTON_APC } from '../constants/countingSystems';
 import { HandEvaluator } from '../lib/hand/HandEvaluator';
 import { ILLUSTRIOUS_18 } from '../constants/strategies/illustrious18';
 import { KO_PREFERRED } from '../constants/strategies/koPreferred';
-import { SYSTEM_STRATEGY_MAP } from '../constants/systemStrategyPairs';
+import { ALL_STRATEGY_SETS, SYSTEM_STRATEGY_MAP, getStrategySetById } from '../constants/systemStrategyPairs';
 
 const card = (rank: Card['rank'], suit: Card['suit'] = 'spades'): Card => ({ rank, suit });
 
@@ -37,6 +38,13 @@ const makeAI = (set = ILLUSTRIOUS_18) =>
 
 describe('Strategy deviations', () => {
   describe('every deviation declares its comparison direction', () => {
+    it('catalogues every paired strategy set', () => {
+      const pairedIds = Object.values(SYSTEM_STRATEGY_MAP).map(set => set.id).sort();
+
+      expect(ALL_STRATEGY_SETS.map(set => set.id).sort()).toEqual(pairedIds);
+      for (const id of pairedIds) expect(getStrategySetById(id)?.id).toBe(id);
+    });
+
     it.each(Object.entries(SYSTEM_STRATEGY_MAP))('%s', (_id, set) => {
       for (const d of set.deviations) {
         expect(['gte', 'lte', 'gt', 'lt']).toContain(d.direction);
@@ -161,5 +169,44 @@ describe('FELT-F published index tables', () => {
     const hard16 = hand([card('10'), card('6')]);
     expect(ai.decideAction(hard16, card('9'), false, false, true, 0).action).toBe('surrender');
     expect(ai.decideAction(hard16, card('9'), false, false, true, -3).action).toBe('hit');
+  });
+});
+
+describe('Measured Hi-Opt / Uston / RAPC index tables', () => {
+  const measuredSystems = ['hi-opt-i', 'hi-opt-ii', 'uston-apc', 'rapc'] as const;
+
+  it.each(measuredSystems)('%s is a full measured table, not a level-scaled Illustrious 18 copy', (id) => {
+    const set = SYSTEM_STRATEGY_MAP[id];
+
+    // Insurance plus the top 22 deviations. A scaled I18 set only has 18.
+    expect(set.deviations).toHaveLength(23);
+    expect(set.deviations.find(d => d.hand === 'any' && d.dealer === 'A')).toMatchObject({
+      deviationAction: 'take_insurance',
+      direction: 'gte',
+    });
+  });
+
+  it('preserves the measured low-count surrender fallback for Hi-Opt II', () => {
+    const ai = makeAI(SYSTEM_STRATEGY_MAP['hi-opt-ii']);
+    const hard15 = hand([card('10'), card('5')]);
+
+    // Basic strategy surrenders 15 vs 10. The measured table hits only below -1.
+    expect(ai.decideAction(hard15, card('10'), false, false, true, -2).action).toBe('hit');
+    expect(ai.decideAction(hard15, card('10'), false, false, true, -1).action).toBe('hit');
+    expect(ai.decideAction(hard15, card('10'), false, false, true, 0).action).toBe('surrender');
+  });
+
+  it('uses RAPC insurance at measured TC +10 rather than the former scaled +12', () => {
+    const insurance = SYSTEM_STRATEGY_MAP['rapc'].deviations.find(
+      d => d.hand === 'any' && d.dealer === 'A'
+    );
+    expect(insurance).toMatchObject({ threshold: 10, direction: 'gte' });
+  });
+
+  it('keeps the AI insurance thresholds aligned with each measured table', () => {
+    expect(HI_OPT_I.insuranceIndex).toBe(3);
+    expect(HI_OPT_II.insuranceIndex).toBe(4);
+    expect(USTON_APC.insuranceIndex).toBe(7);
+    expect(RAPC.insuranceIndex).toBe(10);
   });
 });
