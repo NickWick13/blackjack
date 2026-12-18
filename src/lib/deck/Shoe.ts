@@ -8,7 +8,11 @@ export class Shoe {
   private penetration: number;
   private totalCards: number;
 
-  constructor(deckCount: number, penetration: number) {
+  constructor(
+    deckCount: number,
+    penetration: number,
+    private readonly nextUint32?: () => number
+  ) {
     this.deckCount = deckCount;
     this.penetration = penetration;
     this.cards = [];
@@ -27,11 +31,11 @@ export class Shoe {
 
   shuffle(): void {
     // Fisher-Yates shuffle algorithm
-    // Use crypto.getRandomValues for better randomness
+    // Only the simulator injects an isolated, repeatable stream.
     const array = this.cards;
 
     for (let i = array.length - 1; i > 0; i--) {
-      const j = this.getSecureRandomIndex(i + 1);
+      const j = this.nextUint32 ? this.nextUint32() % (i + 1) : this.getSecureRandomIndex(i + 1);
       [array[i], array[j]] = [array[j], array[i]];
     }
 
