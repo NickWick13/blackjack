@@ -2,6 +2,12 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
+import simulatorEn from './locales/en/simulator.json';
+import simulatorZhTW from './locales/zh-TW/simulator.json';
+import simulatorKo from './locales/ko/simulator.json';
+import simulatorFil from './locales/fil/simulator.json';
+import simulatorSv from './locales/sv/simulator.json';
+
 // Import Traditional Chinese (zh-TW) translations
 import commonZhTW from './locales/zh-TW/common.json';
 import gameZhTW from './locales/zh-TW/game.json';
@@ -153,5 +159,13 @@ i18n
       useSuspense: false, // Disable suspense for simpler setup
     },
   });
+
+// Keep the simulator namespace independent of the table's language selector.
+const simulationResources = {
+  en: simulatorEn, 'zh-TW': simulatorZhTW, ko: simulatorKo, fil: simulatorFil, sv: simulatorSv,
+};
+for (const [locale, strings] of Object.entries(simulationResources)) {
+  i18n.addResourceBundle(locale, 'simulator', strings);
+}
 
 export default i18n;

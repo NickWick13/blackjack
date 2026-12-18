@@ -199,6 +199,34 @@ npm test
 
 ## Usage
 
+### Bankroll simulator
+
+Open **Simulator** in the header to compare a flat $25 opening bet with ¼, ½, ¾ and full Kelly.
+The simulation runs locally in a worker. It has its own shoe, random stream and balances.
+Closing the dialog cancels the run. Export the CSV before closing to keep the results.
+
+- **Matched deals.** All five strategies share each round and its playing decisions, including
+  insurance, splits and doubles. Only the opening stake varies. The table uses Vegas Strip rules,
+  one spot, two other players, six decks and 75% penetration. The counting system starts with
+  the one selected at the table. Watch mode skips rounds below its entry threshold, including
+  the first deal. Turn it off to bet every round. The horizon includes watched rounds.
+- **Stake sizes.** Direct sizing applies the Kelly fraction to the current balance times the
+  system's estimated edge divided by round variance. Spread mode calls the game's 1–12 sizing
+  function with one spot. Both modes use $25 chips and opening bets of $25–$5,000. The minimum
+  can exceed the calculated amount. These estimates depend on the built-in edge model.
+- **Risk.** Each session stops if the balance falls below $25. If it cannot fund the entire
+  prescribed play, the simulator freezes the balance before that round. This avoids borrowing or
+  changing decisions in just one strategy. Both stops count towards the reported risk of ruin.
+  The CSV distinguishes them. Stopped balances remain in all summaries and chart samples.
+- **Reading the table.** Drawdown is computed after every settled round relative to the highest
+  balance so far, including the initial balance. The table reports the median of each session's
+  deepest drawdown. The chart samples the median balance at up to 121 checkpoints. The 95% Wilson
+  interval covers sampling uncertainty in the stop rate across sessions, excluding model error.
+- **Repeatability.** Each session advances the unsigned 32-bit seed by one. Use the same settings
+  and seed to replay a run. Advance the seed by the number of sessions for a disjoint batch.
+  The CSV pairs all five rows by session seed. Runs allow up to 1,000 sessions and 1,000,000
+  total rounds. A single long session gives only one observation of whether each strategy stopped.
+
 ### Manual Play
 
 1. **Configure rules** (optional): click the gear icon to customise the rules or pick a preset

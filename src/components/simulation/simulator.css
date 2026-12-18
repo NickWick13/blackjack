@@ -1,0 +1,100 @@
+.sim {
+  margin: auto;
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  color: #f1f5f9;
+  background: #101b2e;
+  border: 1px solid #475569;
+  border-radius: 16px;
+  padding: clamp(14px, 2.2vw, 28px);
+  font-size: 15px;
+  line-height: 1.45;
+  box-shadow: 0 16px 70px #0008;
+}
+.sim::backdrop { background: #020617cc; }
+.sim header, .sim-actions, .sim-watch {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.sim header, .sim section .sim-actions { justify-content: space-between; }
+.sim h2 { font-size: 24px; }
+.sim h3 { font-size: 16px; }
+.sim p, .sim-rules, .sim-actions span, .sim small { color: #bac9dc; }
+.sim p[role] { color: #fed48e; margin-top: 12px; }
+.sim button, .sim select, .sim input {
+  font: inherit;
+  color: #f8fafc;
+  background: #1e3049;
+  border-radius: 7px;
+  border: 1px solid #506076;
+  padding: 8px 12px;
+  min-height: 39px;
+  min-width: 0;
+}
+.sim button, .sim summary { cursor: pointer; font-weight: 600; }
+.sim .sim-close { background: none; font-size: 24px; line-height: 1; border: 0; }
+.sim .sim-run { color: #071d28; background: #5eead4; border-color: #5eead4; }
+.sim :focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+.sim :disabled { opacity: .63; cursor: default; }
+.sim form {
+  margin: 18px 0 0;
+  background: #19283e;
+  border: 1px solid #35465e;
+  border-radius: 12px;
+  padding: 16px;
+}
+.sim fieldset {
+  display: grid;
+  min-width: 0;
+  border: 0;
+  grid-template-columns: 1.05fr 1.35fr 1fr .75fr 1fr .95fr;
+  align-items: end;
+  gap: 14px;
+}
+.sim label, .sim-rules { font-size: 14px; }
+.sim select, .sim input[type=number] {
+  display: block;
+  background: #101b2e;
+  font-size: 15px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+}
+.sim input:invalid { border-color: #ffb35c; }
+.sim input[type=checkbox] { width: 17px; height: 17px; min-height: 0; flex: none; }
+.sim input, .sim progress { accent-color: #5eead4; }
+.sim-watch { grid-column: span 2; align-self: center; gap: 8px; }
+.sim-rules { grid-column: 3 / -1; align-self: center; text-align: right; }
+.sim-actions { flex-wrap: wrap; margin-top: 16px; }
+.sim progress { flex: 1; min-width: 80px; }
+.sim-scroll { margin: 12px 0 20px; overflow-x: auto; }
+.sim table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sim th, .sim td { padding: 8px 11px; border-bottom: 1px solid #32445b; text-align: right; }
+.sim thead th { background: #23344c; color: #d7e4f6; font-size: 13px; font-weight: 600; }
+.sim tr > th:first-child { text-align: left; }
+.sim tbody th, .sim td { white-space: nowrap; }
+.sim tbody th { position: sticky; left: 0; background: #101b2e; }
+.sim tbody tr:hover > * { background: #20344f; }
+.sim small { display: block; font-size: 12px; font-weight: 400; }
+.sim tbody svg { margin-right: 9px; }
+.sim-chart { height: 225px; margin-top: 12px; font-size: 12px; }
+.sim details { border-top: 1px solid #334155; padding-top: 14px; margin-top: 18px; }
+.sim details p { margin-top: 8px; max-width: 95ch; }
+@media (max-width: 1000px) {
+  .sim fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sim-rules { grid-column: 1 / -1; text-align: left; }
+}
+@media (max-width: 640px) {
+  .sim { font-size: 14px; }
+  .sim h2 { font-size: 20px; }
+  .sim form { padding: 12px; }
+  .sim fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sim label:has(select) { grid-column: 1 / -1; }
+  .sim th, .sim td { padding: 7px; }
+  .sim tbody svg { width: 16px; margin-right: 4px; }
+  .sim input[type=number], .sim select { font-size: 16px; }
+}

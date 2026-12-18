@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { useGameLogic } from '../../hooks/useGameLogic';
@@ -29,6 +29,8 @@ import {
 } from '../../context/gameSelectors';
 import { formatMoney } from '../../lib/utils/formatMoney';
 
+const Simulator = lazy(() => import('../simulation/Simulator'));
+
 export function GameBoard() {
   const { t } = useTranslation(['common', 'game']);
   const { state, dispatch } = useGame();
@@ -44,6 +46,7 @@ export function GameBoard() {
   /** Table position (1-based) of one of the player's betting spots */
   const spotSeatNumber = (spotIndex: number) =>
     getSeatOrder(state).findIndex(seat => seat.kind === 'player' && seat.spot === spotIndex) + 1;
+  const [showSimulator, setShowSimulator] = useState(false);
   const [showBalanceChart, setShowBalanceChart] = useState(false);
 
   // Auto-play dealer turn (防止雙重執行)
@@ -120,10 +123,19 @@ export function GameBoard() {
             >
               📊 {t('common:viewChart')}
             </Button>
+            <Button variant="info" size="sm" onClick={() => setShowSimulator(true)}>
+              {t('simulator:open')}
+            </Button>
             <LanguageSwitcher />
           </>
         }
       />
+
+      {showSimulator && (
+        <Suspense fallback={null}>
+          <Simulator systemId={state.countingSystem.id} onClose={() => setShowSimulator(false)} />
+        </Suspense>
+      )}
 
       {/* Game Layout with Panels */}
       <GameLayout

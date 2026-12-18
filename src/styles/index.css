@@ -1,3 +1,5 @@
+@import '../components/simulation/simulator.css';
+
 * {
   box-sizing: border-box;
   margin: 0;
