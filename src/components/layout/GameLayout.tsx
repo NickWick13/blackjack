@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 
 interface GameLayoutProps {
@@ -10,6 +11,7 @@ interface GameLayoutProps {
 type PanelType = 'strategy' | 'rules' | null;
 
 export function GameLayout({ leftPanel, rightPanel, children }: GameLayoutProps) {
+  const { t } = useTranslation(['common', 'rules', 'count']);
   const breakpoint = useBreakpoint();
   const [openPanel, setOpenPanel] = useState<PanelType>(null);
 
@@ -149,14 +151,14 @@ export function GameLayout({ leftPanel, rightPanel, children }: GameLayoutProps)
               onClick={() => setOpenPanel(openPanel === 'strategy' ? null : 'strategy')}
             >
               <span>📊</span>
-              Strategy
+              {t('count:strategy')}
             </button>
             <button
               style={getToggleButtonStyle(openPanel === 'rules')}
               onClick={() => setOpenPanel(openPanel === 'rules' ? null : 'rules')}
             >
               <span>⚙️</span>
-              Rules
+              {t('rules:rulesButton')}
             </button>
           </div>
 
@@ -271,13 +273,13 @@ export function GameLayout({ leftPanel, rightPanel, children }: GameLayoutProps)
             style={getTabButtonStyle(activeTab === 'strategy')}
             onClick={() => setActiveTab('strategy')}
           >
-            📊 Strategy
+            📊 {t('count:strategy')}
           </button>
           <button
             style={getTabButtonStyle(activeTab === 'rules')}
             onClick={() => setActiveTab('rules')}
           >
-            ⚙️ Rules
+            ⚙️ {t('rules:rulesButton')}
           </button>
         </div>
 
@@ -292,7 +294,7 @@ export function GameLayout({ leftPanel, rightPanel, children }: GameLayoutProps)
             style={getToggleButtonStyle(openPanel !== null)}
             onClick={() => setOpenPanel(openPanel ? null : 'strategy')}
           >
-            {openPanel ? '✕ Close' : '📊 Strategy & Rules'}
+            {openPanel ? `✕ ${t('rules:close')}` : `📊 ${t('common:strategyAndRules')}`}
           </button>
         </div>
 

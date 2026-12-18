@@ -1,0 +1,9 @@
+{
+  "hit": "Ta kort",
+  "stand": "Stanna",
+  "double": "Dubbla",
+  "split": "Dela",
+  "surrender": "Ge upp",
+  "insurance": "Försäkring",
+  "insuranceCost": "Försäkringen kostar ${{amount}} och betalar 2:1"
+}

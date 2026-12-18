@@ -173,7 +173,7 @@ export function StrategyPanel() {
               {state.rules.dealerHitsSoft17 ? 'H17' : 'S17'}
             </span>
             {' | '}
-            {state.rules.doubleAfterSplit ? 'DAS' : <span style={{ color: '#ef4444' }}>No DAS</span>}
+            {state.rules.doubleAfterSplit ? 'DAS' : <span style={{ color: '#ef4444' }}>{t('noDAS')}</span>}
             {' | '}
             {state.rules.deckCount}D
             {state.rules.lateSurrender && (
@@ -186,10 +186,12 @@ export function StrategyPanel() {
           <div style={{ fontSize: '10px', color: '#64748b', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {/* Secondary rules affecting gameplay */}
             <span>BJ: {state.rules.blackjackPayout === 1.5 ? '3:2' : state.rules.blackjackPayout === 1.2 ? '6:5' : `${state.rules.blackjackPayout}:1`}</span>
-            <span>Double: {state.rules.doubleOn === 'any' ? 'Any' : state.rules.doubleOn === '9-11' ? '9-11' : '10-11'}</span>
+            <span>
+              {t('rules:doubleOn')}: {state.rules.doubleOn === 'any' ? t('rules:doubleAny') : state.rules.doubleOn}
+            </span>
             {state.rules.canResplitAces && <span style={{ color: '#22c55e' }}>RSA</span>}
             {state.rules.canHitSplitAces && <span style={{ color: '#22c55e' }}>HSA</span>}
-            <span>Max Splits: {state.rules.maxSplits}</span>
+            <span>{t('rules:maxSplits')}: {state.rules.maxSplits}</span>
           </div>
         </div>
       </div>

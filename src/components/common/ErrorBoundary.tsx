@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import i18n from 'i18next';
 import { theme, buttonStyles, textStyles, mergeStyles } from '../../styles';
 
 interface ErrorBoundaryProps {
@@ -95,7 +96,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             color: theme.colors.danger,
             marginBottom: theme.spacing.sm,
           }}>
-            Something went wrong
+            {i18n.t('common:errorTitle')}
           </h2>
           <p style={{
             ...textStyles.body.secondary,
@@ -103,9 +104,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             textAlign: 'center',
             lineHeight: theme.typography.lineHeight.relaxed,
           }}>
-            An unexpected error occurred. Don't worry - your progress is safe.
+            {i18n.t('common:errorMessage')}
             <br />
-            Click the button below to try again.
+            {i18n.t('common:errorRetry')}
           </p>
 
           {/* Show error details in development mode */}
@@ -128,7 +129,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   fontWeight: theme.typography.fontWeight.bold,
                 }}
               >
-                Error Details (Development Only)
+                {i18n.t('common:errorDetails')}
               </summary>
               <pre
                 style={{
@@ -164,7 +165,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               e.currentTarget.style.opacity = '1';
             }}
           >
-            Try Again
+            {i18n.t('common:tryAgain')}
           </button>
 
           <p
@@ -174,7 +175,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               textAlign: 'center',
             }}
           >
-            If the problem persists, try refreshing the page.
+            {i18n.t('common:errorRefresh')}
           </p>
         </div>
       );

@@ -1,0 +1,5 @@
+{
+  "selectChipValue": "Välj valör",
+  "currentBet": "Aktuell insats",
+  "perSpotTotal": "(× {{spots}} spelrutor = ${{total}})"
+}

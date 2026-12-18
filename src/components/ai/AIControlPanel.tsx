@@ -272,7 +272,7 @@ export function AIControlPanel() {
           {aiState.currentDecision ? (
             <div style={{ fontSize: '14px', color: 'white', lineHeight: '1.5' }}>
               <strong style={{ color: '#fbbf24' }}>
-                {aiState.currentDecision.action.toUpperCase()}
+                {t(`decision.${aiState.currentDecision.action}`)}
               </strong>
               <br />
               {aiState.currentDecision.reasoning}

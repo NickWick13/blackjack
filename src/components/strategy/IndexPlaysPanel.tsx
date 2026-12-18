@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { getActiveStrategySet } from '../../context/gameSelectors';
+import { describeDeviation, formatThreshold } from '../../i18n/strategyText';
 import { StrategyDeviation } from '../../types/strategy.types';
 
 export function IndexPlaysPanel() {
@@ -138,23 +139,18 @@ export function IndexPlaysPanel() {
   };
 
   const thresholdStyle = (direction: StrategyDeviation['direction']): React.CSSProperties => ({
-    color: direction === 'gte' ? '#22c55e' : '#ef4444',
+    color: direction === 'gte' || direction === 'gt' ? '#22c55e' : '#ef4444',
     fontWeight: 'bold',
   });
-
-  // The sign of a threshold does not tell you which way it is compared:
-  // "stand 16 vs 10 at RC >= -4" and "hit 12 vs 4 at TC <= 0" both exist.
-  const formatThreshold = (dev: StrategyDeviation) =>
-    `${dev.direction === 'gte' ? '\u2265' : '\u2264'} ${dev.threshold > 0 ? '+' : ''}${dev.threshold}`;
 
   const renderDeviationRows = (deviations: StrategyDeviation[]) => {
     return deviations.map((dev, idx) => (
       <tr key={idx}>
-        <td style={tdStyle}>{dev.hand}</td>
+        <td style={tdStyle}>{dev.hand === 'any' ? t('anyHand') : dev.hand}</td>
         <td style={tdStyle}>{dev.dealer}</td>
         <td style={tdStyle}>
           <span style={actionBadgeStyle(dev.basicAction)}>
-            {dev.basicAction}
+            {dev.basicAction === 'decline' ? t('declineInsurance') : dev.basicAction}
           </span>
         </td>
         <td style={tdStyle}>
@@ -166,7 +162,7 @@ export function IndexPlaysPanel() {
           {formatThreshold(dev)}
         </td>
         <td style={{ ...tdStyle, fontSize: '11px', color: '#9ca3af' }}>
-          {dev.description}
+          {describeDeviation(t, dev, activeStrategySet.usesTrueCount)}
         </td>
       </tr>
     ));

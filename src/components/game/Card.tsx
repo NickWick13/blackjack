@@ -16,7 +16,9 @@ export const Card = React.memo(function Card({ card, faceDown = false, className
 
   // Get tooltip content
   const tooltipContent = (card && !faceDown) ? t(`cardValue.${card.rank}`) : '';
-  const cardLabel = card ? `${card.rank} ${card.suit}` : '';
+  const cardLabel = faceDown || !card
+    ? t('hiddenCard')
+    : t('cardLabel', { rank: card.rank, suit: t(`suits.${card.suit}`) });
 
   const style: React.CSSProperties = {
     width: `${DISPLAY_CARD_WIDTH}px`,
@@ -34,13 +36,11 @@ export const Card = React.memo(function Card({ card, faceDown = false, className
     cursor: faceDown || !card ? 'default' : 'help',
   };
 
-  const label = faceDown || !card ? 'Hidden card' : `${card.rank} of ${card.suit}`;
-
   return (
     <div
       className={`card ${className}`}
       style={style}
-      aria-label={label}
+      aria-label={cardLabel}
       title={tooltipContent || undefined}
     >
       {card && !faceDown && (

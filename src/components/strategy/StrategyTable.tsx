@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { TableData } from '../../lib/strategy/StrategyTableData';
 import { getActionColor } from '../../lib/strategy/StrategyTableData';
 
@@ -11,6 +12,7 @@ interface StrategyTableProps {
 }
 
 export const StrategyTable = React.memo(function StrategyTable({ tableData, highlightedCell }: StrategyTableProps) {
+  const { t } = useTranslation('strategy');
   const tableStyle: React.CSSProperties = {
     width: '100%',
     borderCollapse: 'collapse',
@@ -79,12 +81,12 @@ export const StrategyTable = React.memo(function StrategyTable({ tableData, high
         `}
       </style>
       <div style={containerStyle}>
-        <table style={tableStyle} role="table" aria-label="Basic strategy table">
+        <table style={tableStyle} role="table" aria-label={t('tableLabel')}>
           <thead>
             <tr>
               <th style={{ ...headerCellStyle, left: 0, zIndex: 3 }} scope="col"></th>
               {tableData.headers.map((header, index) => (
-                <th key={index} style={headerCellStyle} scope="col" aria-label={`Dealer shows ${header}`}>
+                <th key={index} style={headerCellStyle} scope="col" aria-label={t('dealerShows', { card: header })}>
                   {header}
                 </th>
               ))}
@@ -93,7 +95,7 @@ export const StrategyTable = React.memo(function StrategyTable({ tableData, high
           <tbody>
             {tableData.rows.map((row, rowIndex) => (
               <tr key={rowIndex}>
-                <th style={rowHeaderStyle} scope="row" aria-label={`Player hand ${row.label}`}>{row.label}</th>
+                <th style={rowHeaderStyle} scope="row" aria-label={t('handLabel', { hand: row.label })}>{row.label}</th>
                 {row.cells.map((action, colIndex) => {
                   const isHighlighted =
                     highlightedCell &&
@@ -110,7 +112,7 @@ export const StrategyTable = React.memo(function StrategyTable({ tableData, high
                     <td
                       key={colIndex}
                       style={cellStyle}
-                      aria-label={`Action: ${action}${isHighlighted ? ' (current hand)' : ''}`}
+                      aria-label={t(isHighlighted ? 'currentAction' : 'actionLabel', { action })}
                     >
                       {action}
                     </td>

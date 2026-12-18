@@ -34,5 +34,13 @@
   "indexCategoryStanding": "Standing Deviations",
   "indexCategoryDoubling": "Doubling Deviations",
   "indexCategorySplitting": "Splitting Deviations",
-  "indexCategoryOther": "Other Deviations"
+  "indexCategoryOther": "Other Deviations",
+  "noDAS": "No DAS",
+  "tableLabel": "Basic strategy table",
+  "dealerShows": "Dealer shows {{card}}",
+  "handLabel": "Player hand {{hand}}",
+  "actionLabel": "Action: {{action}}",
+  "currentAction": "Action: {{action}} (current hand)",
+  "anyHand": "any",
+  "declineInsurance": "decline"
 }

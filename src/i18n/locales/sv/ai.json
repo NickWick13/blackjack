@@ -1,0 +1,78 @@
+{
+  "aiPlayer": "AI-spelare",
+  "play": "Spela",
+  "pause": "Pausa",
+  "stop": "Stoppa",
+  "gameSpeed": "Speltempo",
+  "fast": "Snabbt",
+  "slow": "Långsamt",
+  "veryFast": "Mycket snabbt",
+  "currentDecision": "Aktuellt beslut",
+  "roundsPlayed": "Spelade omgångar",
+  "decisionsCount": "Antal beslut",
+  "avgBetSize": "Snittinsats",
+  "resetStats": "Nollställ statistiken",
+  "errorDetected": "Ett fel uppstod",
+  "retry": "Försök igen",
+  "waitingForDecision": "Väntar på nästa beslut…",
+  "reasoning": {
+    "bet": {
+      "favorable": "gynnsamt",
+      "unfavorable": "ogynnsamt",
+      "neutral": "neutralt",
+      "template": "Räknevärde {{trueCount}} ({{countDesc}}) · Insats {{units}} × grundinsatsen = ${{betAmount}}",
+      "kellyTemplate": "Räknevärde {{trueCount}} ({{countDesc}}) · ${{betAmount}} per ruta × {{spots}} = ${{total}} ({{percent}} % av spelkassan)"
+    },
+    "action": {
+      "soft": "Mjuk",
+      "hard": "Hård",
+      "template": "{{handType}} {{handValue}} mot {{dealerValue}} · Strategi {{strategyCode}} → {{action}}",
+      "deviationTemplate": "{{baseReasoning}} | Avvikelse vid räknevärdet {{trueCount}} · {{deviationDescription}}"
+    },
+    "insurance": {
+      "takeInsurance": "Vid räknevärdet {{trueCount}} har försäkringen positivt väntevärde",
+      "declineInsurance": "Vid räknevärdet {{trueCount}} har försäkringen negativt väntevärde",
+      "insufficientBalance": "Räknevärdet {{trueCount}} talar för försäkring, men saldot räcker inte"
+    }
+  },
+  "status": {
+    "dealerPlaying": "Dealern spelar…",
+    "waitingNextRound": "Nästa omgång börjar om {{seconds}} s…",
+    "startingNextRound": "Nästa omgång börjar…",
+    "aiStopped": "AI-spelaren stoppades – {{reason}}",
+    "insufficientBalance": "Saldot räcker inte för att starta AI-spelaren",
+    "aiPausedRuleChange": "AI-spelaren pausades när reglerna ändrades",
+    "backCounting": "Räknar från sidan ({{trueCount}}) och väntar på ett bättre läge",
+    "leftTable": "Korten är slut. Byter kortsko"
+  },
+  "backCountingLabel": "Räkna från sidan",
+  "spreadSpotsLabel": "Fler spelrutor",
+  "backCountingHint": "Följ spelet från sidan och gå med först när räknevärdet är gynnsamt. Det krävs en annan spelare vid bordet.",
+  "spreadSpotsHint": "Spela på fler rutor när räknevärdet är högt",
+  "bankrollLabel": "Spelkassa",
+  "kellyOf": "{{fraction}} Kelly",
+  "kellyHint": "Insatsen är en andel av spelkassan och minskar därför efter flera förluster. Med halv Kelly är målet samma tillväxt som med fasta insatsnivåer och låg risk att förlora hela spelkassan i simuleringen.",
+  "kellyLevel": {
+    "0_25": "Försiktig",
+    "0_5": "Standard",
+    "0_75": "Djärv",
+    "1": "Full"
+  },
+  "decision": {
+    "hit": "Ta kort",
+    "stand": "Stanna",
+    "doubleDown": "Dubbla",
+    "split": "Dela",
+    "surrender": "Ge upp",
+    "bet": "Satsa",
+    "deal": "Ge kort",
+    "wait": "Vänta",
+    "take_insurance": "Ta försäkring",
+    "decline_insurance": "Avstå från försäkring"
+  },
+  "stuck": "AI-spelaren fastnade i fasen {{phase}}",
+  "loop": "Fasen {{phase}} har upprepats {{iterations}} gånger utan att spelet gått vidare",
+  "failedRecovery": "spelet kunde inte fortsätta",
+  "failedLoop": "spelet fastnade i en loop",
+  "noBalance": "saldot räcker inte"
+}

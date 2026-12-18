@@ -227,7 +227,7 @@ export function useAIPlayer() {
     setAIState(prev => ({
       ...prev,
       stuckDetected: true,
-      errorMessage: `AI stuck in ${aiState.aiPhase}`,
+      errorMessage: t('stuck', { phase: aiState.aiPhase }),
     }));
 
     // Try to sync AI phase to game phase before giving up
@@ -250,9 +250,9 @@ export function useAIPlayer() {
         break;
       default:
         // Truly unrecoverable - stop AI
-        stopAIImmediate('Unrecoverable stuck state');
+        stopAIImmediate(t('failedRecovery'));
     }
-  }, [aiState.aiPhase, aiState.phaseEnterTime, gameLogic, setAIState, state.phase, transitionToPhase]);
+  }, [aiState.aiPhase, aiState.phaseEnterTime, gameLogic, setAIState, state.phase, t, transitionToPhase]);
 
   // Recovery: Handle infinite loop
   const handleInfiniteLoop = useCallback(() => {
@@ -265,7 +265,7 @@ export function useAIPlayer() {
     setAIState(prev => ({
       ...prev,
       stuckDetected: true,
-      errorMessage: `Infinite loop in ${aiState.aiPhase} (${aiState.iterationCount} iterations)`,
+      errorMessage: t('loop', { phase: aiState.aiPhase, iterations: aiState.iterationCount }),
     }));
 
     // Try the same recovery strategy as handleStuckState
@@ -299,9 +299,9 @@ export function useAIPlayer() {
         break;
       default:
         // Truly unrecoverable - stop AI
-        stopAIImmediate('Infinite loop - unrecoverable');
+        stopAIImmediate(t('failedLoop'));
     }
-  }, [aiState.aiPhase, aiState.iterationCount, gameLogic, setAIState, state.hands, state.phase, transitionToPhase]);
+  }, [aiState.aiPhase, aiState.iterationCount, gameLogic, setAIState, state.hands, state.phase, t, transitionToPhase]);
 
   // Immediate stop (synchronous)
   const stopAIImmediate = useCallback((reason: string) => {
@@ -918,7 +918,7 @@ export function useAIPlayer() {
 
     // BALANCE CHECK (with immediate stop)
     if (state.balance < DEFAULT_MIN_BET) {
-      stopAIImmediate('Insufficient balance');
+      stopAIImmediate(t('noBalance'));
       return;
     }
 
@@ -982,7 +982,8 @@ export function useAIPlayer() {
     state.balance,
     state.computerPlayers.length,
     state.phase,
-    stopAIImmediate
+    stopAIImmediate,
+    t
   ]);
 
   // Use interval instead of setTimeout
@@ -1064,13 +1065,19 @@ export function useAIPlayer() {
     }));
   }, [setAIState]);
 
-  // Stop AI if rules change mid-game
+  // Switching languages changes t, but only a rule change should pause play.
+  const previousRules = useRef(state.rules);
   useEffect(() => {
-    if (aiState.isPlaying) {
+    const prev = previousRules.current;
+    previousRules.current = state.rules;
+    const changed = prev.deckCount !== state.rules.deckCount ||
+      prev.dealerHitsSoft17 !== state.rules.dealerHitsSoft17 ||
+      prev.blackjackPayout !== state.rules.blackjackPayout;
+    if (changed && aiState.isPlaying) {
       pauseAI();
       dispatch({ type: 'SET_MESSAGE', message: t('ai:status.aiPausedRuleChange') });
     }
-  }, [state.rules.deckCount, state.rules.dealerHitsSoft17, state.rules.blackjackPayout, t]);
+  }, [state.rules, aiState.isPlaying, pauseAI, dispatch, t]);
 
   // Cleanup on unmount
   useEffect(() => {

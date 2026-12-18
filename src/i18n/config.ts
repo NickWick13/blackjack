@@ -50,6 +50,18 @@ import bettingFil from './locales/fil/betting.json';
 import rulesFil from './locales/fil/rules.json';
 import aiFil from './locales/fil/ai.json';
 
+// Import Swedish (sv) translations
+import commonSv from './locales/sv/common.json';
+import gameSv from './locales/sv/game.json';
+import actionsSv from './locales/sv/actions.json';
+import strategySv from './locales/sv/strategy.json';
+import statsSv from './locales/sv/stats.json';
+import countSv from './locales/sv/count.json';
+import handSv from './locales/sv/hand.json';
+import bettingSv from './locales/sv/betting.json';
+import rulesSv from './locales/sv/rules.json';
+import aiSv from './locales/sv/ai.json';
+
 const resources = {
   'zh-TW': {
     common: commonZhTW,
@@ -99,10 +111,22 @@ const resources = {
     rules: rulesFil,
     ai: aiFil,
   },
+  sv: {
+    common: commonSv,
+    game: gameSv,
+    actions: actionsSv,
+    strategy: strategySv,
+    stats: statsSv,
+    count: countSv,
+    hand: handSv,
+    betting: bettingSv,
+    rules: rulesSv,
+    ai: aiSv,
+  },
 };
 
 /** The locales that ship with the app */
-export const SUPPORTED_LANGUAGES = ['en', 'zh-TW', 'ko', 'fil'] as const;
+export const SUPPORTED_LANGUAGES = ['en', 'zh-TW', 'ko', 'fil', 'sv'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 /**
@@ -113,7 +137,7 @@ export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
  * which does not match `zh-TW`. Matching on the primary subtag instead means a
  * Hong Kong or Macau browser gets Chinese rather than English.
  *
- * Anything that is not one of the four languages falls through to English.
+ * Unrecognized languages fall back to English.
  *
  * @param detected - Raw language tag from the browser or from storage
  * @returns One of SUPPORTED_LANGUAGES
@@ -126,6 +150,7 @@ export function normalizeLanguage(detected: string | undefined | null): Supporte
   if (tag.startsWith('ko')) return 'ko';
   // Filipino is `fil`; Tagalog `tl` is the same language to a reader here
   if (tag.startsWith('fil') || tag.startsWith('tl')) return 'fil';
+  if (tag === 'sv' || tag.startsWith('sv-')) return 'sv';
   if (tag.startsWith('en')) return 'en';
 
   return 'en';

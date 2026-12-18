@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useGame } from '../../context/GameContext';
 import { isPair } from '../../lib/deck/Card';
 import { HandEvaluator } from '../../lib/hand/HandEvaluator';
+import { describeDeviation } from '../../i18n/strategyText';
 import { StrategyResolver } from '../../lib/strategy/StrategyResolver';
 import { getActiveStrategySet, getEffectiveCount } from '../../context/gameSelectors';
 
@@ -85,6 +86,7 @@ export function StrategyHint() {
       deviationApplied,
       deviation: deviationApplied ? deviation : undefined,
       effectiveCount,
+      usesTrueCount: strategySet.usesTrueCount,
       basicAction,
     };
   }, [state, strategy]);
@@ -156,7 +158,7 @@ export function StrategyHint() {
             {t(hint.description)}
           </div>
           <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '4px', fontStyle: 'italic' }}>
-            {hint.deviation.description}
+            {describeDeviation(t, hint.deviation, hint.usesTrueCount)}
           </div>
         </div>
           )}

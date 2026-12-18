@@ -10,7 +10,7 @@ import { normalizeLanguage, SUPPORTED_LANGUAGES } from '../i18n/config';
 
 describe('normalizeLanguage', () => {
   it('always returns a language the app actually ships', () => {
-    const inputs = ['en', 'zh-TW', 'ko', 'fil', 'de-DE', 'ja', '', 'xx-YY', 'nonsense'];
+    const inputs = ['en', 'zh-TW', 'ko', 'fil', 'sv', 'de-DE', 'ja', '', 'xx-YY', 'nonsense'];
     for (const input of inputs) {
       expect(SUPPORTED_LANGUAGES).toContain(normalizeLanguage(input));
     }
@@ -42,8 +42,14 @@ describe('normalizeLanguage', () => {
     }
   });
 
+  it('matches Swedish in Sweden and Finland', () => {
+    for (const tag of ['sv', 'sv-SE', 'sv-FI', 'SV-fi']) {
+      expect(normalizeLanguage(tag)).toBe('sv');
+    }
+  });
+
   it('falls back to English for anything unrecognised', () => {
-    for (const tag of ['de', 'fr-CA', 'ja-JP', 'es', 'ar', 'xx']) {
+    for (const tag of ['de', 'fr-CA', 'ja-JP', 'es', 'ar', 'xx', 'sva']) {
       expect(normalizeLanguage(tag)).toBe('en');
     }
   });

@@ -6,10 +6,11 @@ const LANGUAGES = [
   { code: 'zh-TW', name: '繁體中文', flag: '🇹🇼', shortName: '繁中' },
   { code: 'ko', name: '한국어', flag: '🇰🇷', shortName: '한국어' },
   { code: 'fil', name: 'Filipino', flag: '🇵🇭', shortName: 'FIL' },
+  { code: 'sv', name: 'Svenska', flag: '🇸🇪', shortName: 'SV' },
 ];
 
 export function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -62,8 +63,8 @@ export function LanguageSwitcher() {
         onMouseLeave={(e) => {
           e.currentTarget.style.backgroundColor = '#8b5cf6';
         }}
-        aria-label="Select language"
-        title={`Current: ${currentLang.name}`}
+        aria-label={t('selectLanguage')}
+        title={t('currentLanguage', { language: currentLang.name })}
       >
         <span style={{ fontSize: '18px' }}>{currentLang.flag}</span>
         <span>{currentLang.shortName}</span>

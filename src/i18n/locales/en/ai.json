@@ -57,5 +57,22 @@
     "0_5": "Standard",
     "0_75": "Bold",
     "1": "Full"
-  }
+  },
+  "decision": {
+    "hit": "HIT",
+    "stand": "STAND",
+    "doubleDown": "DOUBLE DOWN",
+    "split": "SPLIT",
+    "surrender": "SURRENDER",
+    "bet": "BET",
+    "deal": "DEAL",
+    "wait": "WAIT",
+    "take_insurance": "TAKE INSURANCE",
+    "decline_insurance": "DECLINE INSURANCE"
+  },
+  "stuck": "AI stuck in {{phase}}",
+  "loop": "Infinite loop in {{phase}} ({{iterations}} iterations)",
+  "failedRecovery": "Unrecoverable stuck state",
+  "failedLoop": "Infinite loop - unrecoverable",
+  "noBalance": "Insufficient balance"
 }

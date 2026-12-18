@@ -1,0 +1,12 @@
+{
+  "blackjack": "Blackjack!",
+  "bust": "Sprack",
+  "win": "Vinst · ${{amount}} utbetalt",
+  "lose": "Förlust",
+  "push": "Oavgjort",
+  "surrender": "Gav upp · ${{amount}} tillbaka",
+  "soft": "Mjuk {{value}}",
+  "bet": "Insats",
+  "bustValue": "Sprack ({{value}})",
+  "surrendered": "Gav upp"
+}

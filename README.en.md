@@ -107,7 +107,7 @@ A full-featured web blackjack simulator with AI auto-play, eleven card counting 
 ### User Interface
 - **Three-column layout**: strategy tables (left, 520px), game area (centre), rules panel (right, 400px)
 - **Responsive** for desktop and tablet
-- **Four languages**: English, Traditional Chinese, Korean, Filipino
+- **Five languages**: English, Traditional Chinese, Korean, Filipino, Swedish
 - **Card images** with suits and ranks
 - **Statistics dashboard**: bankroll, hands played, win rate
 
@@ -1510,6 +1510,7 @@ the full-Kelly cap here shows ruin of 0.7-1.8% and halved 17-25%.
 - **繁體中文** (Traditional Chinese)
 - **한국어** (Korean)
 - **Filipino**
+- **Svenska** (Swedish)
 
 ### Implementation
 - **i18next**: full internationalisation framework
@@ -1537,6 +1538,7 @@ language is not recognised.
 | `zh-TW`、`zh-Hant-TW`、`zh-HK`、`zh-MO`、`zh-CN` | 繁體中文 |
 | `ko`、`ko-KR` | 한국어 |
 | `fil`、`fil-PH`、`tl`、`tl-PH` | Filipino |
+| `sv`、`sv-SE`、`sv-FI` | Svenska |
 | `en`、`en-US`、`en-GB` … | English |
 | Others (`de`、`ja`、`fr`、`ar` …） | English |
 
@@ -1555,6 +1557,7 @@ Use the language switcher in the top right of the header:
 - 🇹🇼 繁體中文
 - 🇰🇷 한국어
 - 🇵🇭 Filipino
+- 🇸🇪 Svenska
 
 ### Adding a Language
 1. Create a folder under `src/i18n/locales/` (e.g. `ja/` for Japanese)
@@ -1693,7 +1696,7 @@ MIT License - see the LICENSE file.
 - ✅ Hard-locked system/strategy pairing
 - ✅ Live strategy deviation hints
 - ✅ Index Plays panel
-- ✅ Four languages (English, Traditional Chinese, Korean, Filipino)
+- ✅ Five languages (English, Traditional Chinese, Korean, Filipino, Swedish)
 - ✅ Manual strategy table tabs (no auto-switching)
 - ✅ Dealer hand width matched to the player's
 - ✅ Insurance decline fix (-1 state)
@@ -1733,7 +1736,7 @@ MIT License - see the LICENSE file.
 - Full i18next integration
 - Language detection and persistence
 - Namespaces (common, game, ai, rules, ...)
-- Four languages, complete coverage
+- Five languages
 
 ### Tests (272)
 - Payouts and insurance settlement

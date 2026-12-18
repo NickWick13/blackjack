@@ -7,7 +7,7 @@ import { CountingSystemWarning } from './CountingSystemWarning';
 import { getEffectiveCount, getActiveStrategySet } from '../../context/gameSelectors';
 
 export function CompactCountDisplay() {
-  const { t, i18n } = useTranslation('count');
+  const { t } = useTranslation('count');
   const { state, dispatch } = useGame();
   const [showWarning, setShowWarning] = useState(false);
   const [pendingSystem, setPendingSystem] = useState<CountingSystem | null>(null);
@@ -143,7 +143,7 @@ export function CompactCountDisplay() {
             border: '1px solid rgba(6, 182, 212, 0.2)'
           }}>
             <div style={{ fontSize: '10px', color: '#94a3b8', marginBottom: '4px', fontWeight: '500' }}>
-              {i18n.language === 'zh-TW' ? '牌值計算：' : 'Card Values:'}
+              {t('cardValues')}
             </div>
             <div style={{
               fontSize: '12px',
@@ -272,7 +272,7 @@ export function CompactCountDisplay() {
         >
           <div style={{ marginBottom: '2px' }}>
             <span style={{ color: '#6b7280' }}>{t('strategy')}:</span>{' '}
-            <span style={{ color: '#fbbf24' }}>{activeStrategySet.name}</span>
+            <span style={{ color: '#fbbf24' }}>{t(`strategyName.${activeStrategySet.id}`, activeStrategySet.name)}</span>
           </div>
           <div style={{ fontSize: '10px', color: '#6b7280' }}>
             {activeStrategySet.deviations.length} {t('indexPlays')}

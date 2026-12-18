@@ -5,6 +5,7 @@ import { HandEvaluator } from '../hand/HandEvaluator';
 import { StrategyResolver } from '../strategy/StrategyResolver';
 import { getDealerDisplayValue, normalizeRank } from '../utils/cardHelpers';
 import { isPair as checkIsPair } from '../deck/Card';
+import { describeDeviation } from '../../i18n/strategyText';
 import { TFunction } from 'i18next';
 
 export interface AIDecision {
@@ -241,7 +242,9 @@ export class AIPlayer {
         if (deviationActionAvailable) {
           optimalAction = deviation.deviationAction as StrategyAction;
           deviationApplied = true;
-          deviationDescription = deviation.description;
+          deviationDescription = describeDeviation(
+            this.t, deviation, this.strategyResolver.getStrategySet().usesTrueCount
+          );
         }
       }
     }
@@ -353,7 +356,7 @@ export class AIPlayer {
     const handValue = hand.value;
     const dealerValue = getDealerDisplayValue(dealerUpCard);
 
-    const actionDisplay = action.toUpperCase();
+    const actionDisplay = this.t(`ai:decision.${action}`);
     const baseReasoning = this.t('ai:reasoning.action.template', {
       handType,
       handValue,

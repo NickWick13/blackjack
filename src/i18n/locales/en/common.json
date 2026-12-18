@@ -21,5 +21,14 @@
   "seatPosition": "Your Seat",
   "dealObserveRound": "Deal (watching)",
   "seatPositionHint": "{{before}} seat(s) act before you, {{after}} after",
-  "playerSpots": "Your Spots"
+  "playerSpots": "Your Spots",
+  "selectLanguage": "Select language",
+  "currentLanguage": "Current: {{language}}",
+  "strategyAndRules": "Strategy & Rules",
+  "errorTitle": "Something went wrong",
+  "errorMessage": "An unexpected error occurred. Don't worry - your progress is safe.",
+  "errorRetry": "Click the button below to try again.",
+  "errorDetails": "Error Details (Development Only)",
+  "tryAgain": "Try Again",
+  "errorRefresh": "If the problem persists, try refreshing the page."
 }
